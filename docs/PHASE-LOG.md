@@ -68,3 +68,13 @@
   - Included a bolted mounting platform, central rotating hub, symmetric metal arms, and circular joint/bolt pins positioned relative to Canvas dimensions.
   - Preserved all existing HUD, pause overlay, workshop background, and menu navigation.
 
+## Phase 7: Pantograph Linkage System
+- **Status:** Complete
+- **Files Modified:**
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added `drawPantographLinkage` and `drawLinkageBar` in `js/renderer.js` to render a static pantograph-style parallelogram linkage connected to the mechanical operator's elbow and end joints.
+  - Added visible pivot pins at all connection points while keeping the central hub and operator visible inside the drafting board.
+  - Gated linkage rendering to `game` and `paused` states only, preserving all existing navigation and HUD.
+

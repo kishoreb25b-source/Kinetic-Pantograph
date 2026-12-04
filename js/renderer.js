@@ -261,6 +261,55 @@
     drawBolt(ctx, cx, cy, 4.5);
   }
 
+  function drawLinkageBar(ctx, p1, p2) {
+    ctx.lineCap = "round";
+
+    // Outer dark outline
+    ctx.strokeStyle = "#0e131a";
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.stroke();
+
+    // Industrial steel body
+    ctx.strokeStyle = "#485d75";
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    // Subtle metallic highlight
+    ctx.strokeStyle = "rgba(180, 210, 240, 0.25)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function drawPantographLinkage(ctx, width, height) {
+    const cx = Math.round(width * 0.5);
+    const cy = Math.round(height * 0.55);
+
+    const leftElbow = { x: cx - 88, y: cy - 36 };
+    const rightElbow = { x: cx + 88, y: cy - 36 };
+    const leftEnd = { x: cx - 126, y: cy + 28 };
+    const rightEnd = { x: cx + 126, y: cy + 28 };
+
+    const topApex = { x: cx, y: cy - 118 };
+    const bottomStylus = { x: cx, y: cy + 122 };
+
+    // Upper and lower pantograph parallelogram bars
+    drawLinkageBar(ctx, leftElbow, topApex);
+    drawLinkageBar(ctx, rightElbow, topApex);
+    drawLinkageBar(ctx, leftEnd, bottomStylus);
+    drawLinkageBar(ctx, rightEnd, bottomStylus);
+
+    // Pivot pins at all linkage connections
+    drawBolt(ctx, topApex.x, topApex.y, 5.5);
+    drawBolt(ctx, bottomStylus.x, bottomStylus.y, 6.5);
+    drawBolt(ctx, leftElbow.x, leftElbow.y, 5.5);
+    drawBolt(ctx, rightElbow.x, rightElbow.y, 5.5);
+    drawBolt(ctx, leftEnd.x, leftEnd.y, 5);
+    drawBolt(ctx, rightEnd.x, rightEnd.y, 5);
+  }
+
   function drawWorkshopMarks(ctx, width, height) {
     const inset = 14;
     ctx.strokeStyle = "rgba(126, 168, 212, 0.25)";
@@ -311,6 +360,7 @@
       drawFrame(ctx, width, height);
       drawWorkshopMarks(ctx, width, height);
       drawMechanicalOperator(ctx, width, height);
+      drawPantographLinkage(ctx, width, height);
     } else {
       drawGrid(ctx, width, height);
       drawFrame(ctx, width, height);
