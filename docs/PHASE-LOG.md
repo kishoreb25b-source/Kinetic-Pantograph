@@ -99,3 +99,14 @@
   - Added mouse drag controls around the central crank pivot (`Math.atan2` relative to `(width * 0.5, height * 0.55)`).
   - Gated all crank input to `state.screen === "game"`, cleared held input on screen change or window blur, and removed automatic crank rotation.
 
+## Phase 10: Blueprint Tracing
+- **Status:** Complete
+- **Files Modified:**
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added `stylus` position computation from `crankAngle` clamped to the drafting board area, and connected the pantograph's bottom stylus to it.
+  - Added `tracePoints` recording during `game` state, cleared on session start/restart (`PLAY`), and frozen when paused.
+  - Rendered a dashed target blueprint ellipse and a distinct amber player trace line in `js/renderer.js`.
+

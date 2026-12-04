@@ -34,7 +34,9 @@
   const state = {
     screen: "menu",
     crankAngle: 0,
-    crankSpeed: 2.4
+    crankSpeed: 2.4,
+    stylus: { x: 0, y: 0 },
+    tracePoints: []
   };
 
   const input = {
@@ -77,16 +79,64 @@
     };
   }
 
+  function computeStylusPosition(angle) {
+    const cx = Math.round(canvas.width * 0.5);
+    const cy = Math.round(canvas.height * 0.55);
+    const boardX = Math.round(canvas.width * 0.09);
+    const boardY = 74;
+    const boardW = canvas.width - boardX * 2;
+    const boardH = canvas.height - boardY - 38;
+    const pad = 12;
+
+    const rawX = cx + Math.cos(angle) * 76;
+    const rawY = cy + 96 + Math.sin(angle) * 44;
+
+    return {
+      x: Math.min(Math.max(rawX, boardX + pad), boardX + boardW - pad),
+      y: Math.min(Math.max(rawY, boardY + pad), boardY + boardH - pad)
+    };
+  }
+
+  function recordTracePoint() {
+    const pts = state.tracePoints;
+    const sx = state.stylus.x;
+    const sy = state.stylus.y;
+
+    if (pts.length === 0) {
+      pts.push({ x: sx, y: sy });
+      return;
+    }
+
+    const last = pts[pts.length - 1];
+    const dx = sx - last.x;
+    const dy = sy - last.y;
+    if (dx * dx + dy * dy >= 4) {
+      pts.push({ x: sx, y: sy });
+      if (pts.length > 1200) {
+        pts.shift();
+      }
+    }
+  }
+
+  function resetGameplaySession() {
+    state.crankAngle = 0;
+    state.stylus = computeStylusPosition(state.crankAngle);
+    state.tracePoints = [{ x: state.stylus.x, y: state.stylus.y }];
+  }
+
   function updateCrankFromPointer(event) {
     const pos = getCanvasCoords(event);
     const cx = Math.round(canvas.width * 0.5);
     const cy = Math.round(canvas.height * 0.55);
     state.crankAngle = Math.atan2(pos.y - cy, pos.x - cx);
+    state.stylus = computeStylusPosition(state.crankAngle);
+    recordTracePoint();
   }
 
   function bindEvents() {
     if (buttons.play) {
       buttons.play.addEventListener("click", function () {
+        resetGameplaySession();
         showScreen("game");
       });
     }
@@ -183,6 +233,8 @@
     const dir = (input.rotateCW ? 1 : 0) - (input.rotateCCW ? 1 : 0);
     if (dir !== 0) {
       state.crankAngle = (state.crankAngle + dir * state.crankSpeed * dt) % (Math.PI * 2);
+      state.stylus = computeStylusPosition(state.crankAngle);
+      recordTracePoint();
     }
   }
 

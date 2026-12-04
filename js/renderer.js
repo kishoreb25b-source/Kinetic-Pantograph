@@ -283,7 +283,39 @@
     ctx.stroke();
   }
 
-  function drawPantographLinkage(ctx, width, height) {
+  function drawBlueprintTargetAndTrace(ctx, width, height, state) {
+    const cx = Math.round(width * 0.5);
+    const cy = Math.round(height * 0.55);
+
+    // Target blueprint path (dashed)
+    ctx.save();
+    ctx.strokeStyle = "rgba(110, 180, 240, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 96, 76, 44, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Player trace line
+    const pts = state && state.tracePoints ? state.tracePoints : [];
+    if (pts.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = "#f0b35e";
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawPantographLinkage(ctx, width, height, state) {
     const cx = Math.round(width * 0.5);
     const cy = Math.round(height * 0.55);
 
@@ -293,7 +325,10 @@
     const rightEnd = { x: cx + 126, y: cy + 28 };
 
     const topApex = { x: cx, y: cy - 118 };
-    const bottomStylus = { x: cx, y: cy + 122 };
+    const bottomStylus =
+      state && state.stylus && (state.stylus.x !== 0 || state.stylus.y !== 0)
+        ? state.stylus
+        : { x: cx, y: cy + 96 };
 
     // Upper and lower pantograph parallelogram bars
     drawLinkageBar(ctx, leftElbow, topApex);
@@ -396,8 +431,9 @@
       drawWorkshopBackground(ctx, width, height);
       drawFrame(ctx, width, height);
       drawWorkshopMarks(ctx, width, height);
+      drawBlueprintTargetAndTrace(ctx, width, height, state);
       drawMechanicalOperator(ctx, width, height);
-      drawPantographLinkage(ctx, width, height);
+      drawPantographLinkage(ctx, width, height, state);
       drawCrank(ctx, width, height, state);
     } else {
       drawGrid(ctx, width, height);
