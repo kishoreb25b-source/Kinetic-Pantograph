@@ -78,3 +78,14 @@
   - Added visible pivot pins at all connection points while keeping the central hub and operator visible inside the drafting board.
   - Gated linkage rendering to `game` and `paused` states only, preserving all existing navigation and HUD.
 
+## Phase 8: Crank Rotation Foundation
+- **Status:** Complete
+- **Files Modified:**
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added `crankAngle` and `crankSpeed` to `state` in `js/main.js` with delta-time (`dt`) updates in `requestAnimationFrame` for frame-rate independent rotation.
+  - Froze `crankAngle` updates when `state.screen === "paused"` and resumed seamlessly when returning to `game`.
+  - Added `drawCrank` in `js/renderer.js` to render the rotating crank arm and handle connected to the central hub during `game` and `paused` states.
+

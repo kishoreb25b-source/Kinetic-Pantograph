@@ -32,10 +32,13 @@
   };
 
   const state = {
-    screen: "menu"
+    screen: "menu",
+    crankAngle: 0,
+    crankSpeed: 1.5
   };
 
   let animationFrameId = null;
+  let lastTimestamp = null;
 
   function showScreen(target) {
     state.screen = target;
@@ -100,7 +103,21 @@
     }
   }
 
-  function loop() {
+  function update(dt) {
+    if (state.screen === "game") {
+      state.crankAngle = (state.crankAngle + state.crankSpeed * dt) % (Math.PI * 2);
+    }
+  }
+
+  function loop(timestamp) {
+    if (lastTimestamp === null) {
+      lastTimestamp = timestamp;
+    }
+    const rawDt = (timestamp - lastTimestamp) / 1000;
+    const dt = Math.min(Math.max(rawDt, 0), 0.05);
+    lastTimestamp = timestamp;
+
+    update(dt);
     window.Renderer.renderFrame(ctx, canvas.width, canvas.height, state);
     animationFrameId = window.requestAnimationFrame(loop);
   }
@@ -108,6 +125,7 @@
   function start() {
     bindEvents();
     showScreen("menu");
+    lastTimestamp = null;
 
     if (animationFrameId !== null) {
       window.cancelAnimationFrame(animationFrameId);

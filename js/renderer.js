@@ -310,6 +310,43 @@
     drawBolt(ctx, rightEnd.x, rightEnd.y, 5);
   }
 
+  function drawCrank(ctx, width, height, state) {
+    const cx = Math.round(width * 0.5);
+    const cy = Math.round(height * 0.55);
+    const angle = state && typeof state.crankAngle === "number" ? state.crankAngle : 0;
+    const crankRadius = 52;
+
+    const handleX = cx + Math.cos(angle) * crankRadius;
+    const handleY = cy + Math.sin(angle) * crankRadius;
+
+    ctx.lineCap = "round";
+
+    // Crank arm outline
+    ctx.strokeStyle = "#0e131a";
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(handleX, handleY);
+    ctx.stroke();
+
+    // Crank arm body
+    ctx.strokeStyle = "#6b93bd";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    // Crank handle grip
+    ctx.fillStyle = "#e6edf5";
+    ctx.strokeStyle = "#1b242f";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(handleX, handleY, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Center hub cap
+    drawBolt(ctx, cx, cy, 4.5);
+  }
+
   function drawWorkshopMarks(ctx, width, height) {
     const inset = 14;
     ctx.strokeStyle = "rgba(126, 168, 212, 0.25)";
@@ -361,6 +398,7 @@
       drawWorkshopMarks(ctx, width, height);
       drawMechanicalOperator(ctx, width, height);
       drawPantographLinkage(ctx, width, height);
+      drawCrank(ctx, width, height, state);
     } else {
       drawGrid(ctx, width, height);
       drawFrame(ctx, width, height);
