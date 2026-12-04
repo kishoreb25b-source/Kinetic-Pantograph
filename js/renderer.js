@@ -292,16 +292,28 @@
     const cx = Math.round(width * 0.5);
     const cy = Math.round(height * 0.55);
     const isCompleted = Boolean(state && state.isBlueprintCompleted);
+    const targets = state && state.targets ? state.targets : [];
 
-    // Target blueprint path (dashed)
-    ctx.save();
-    ctx.strokeStyle = isCompleted ? "#4cd98c" : "rgba(110, 180, 240, 0.45)";
-    ctx.lineWidth = isCompleted ? 2.5 : 2;
-    ctx.setLineDash(isCompleted ? [] : [6, 6]);
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + 96, 76, 44, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+    // Draw dual target rings
+    for (let i = 0; i < targets.length; i++) {
+      const target = targets[i];
+      const baseColor = target.id === "A" ? "rgba(110, 180, 240, 0.55)" : "rgba(196, 130, 232, 0.55)";
+
+      ctx.save();
+      ctx.strokeStyle = target.completed ? "#4cd98c" : baseColor;
+      ctx.lineWidth = target.completed ? 2.5 : 2;
+      ctx.setLineDash(target.completed ? [] : [6, 5]);
+      ctx.beginPath();
+      ctx.arc(target.cx, target.cy, target.radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = target.completed ? "#7ef0b2" : baseColor;
+      ctx.font = "700 11px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(target.id, target.cx, target.cy);
+      ctx.restore();
+    }
 
     // Player trace line
     const pts = state && state.tracePoints ? state.tracePoints : [];
@@ -325,7 +337,7 @@
       ctx.fillStyle = "rgba(20, 42, 32, 0.85)";
       ctx.strokeStyle = "#4cd98c";
       ctx.lineWidth = 1.5;
-      const badgeW = 180;
+      const badgeW = 200;
       const badgeH = 26;
       const badgeX = cx - badgeW / 2;
       const badgeY = height - 72;
@@ -336,7 +348,7 @@
       ctx.font = "700 11px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("BLUEPRINT COMPLETE", cx, badgeY + badgeH / 2);
+      ctx.fillText("DUAL TARGETS COMPLETE", cx, badgeY + badgeH / 2);
       ctx.restore();
     }
   }

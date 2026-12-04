@@ -134,3 +134,15 @@
   - Added `secondaryGearAngle` and `momentum` (clamped `0–100%`) to `state` in `js/main.js`, updated with delta time (`dt`) when cranking and decaying when idle.
   - Connected `momentum` to `#hudMomentumFill` and `#hudMomentumValue`, froze updates on pause, and reset gear/momentum state on restart.
 
+## Phase 13: Puzzle Rings & Dual Targets
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Replaced the single target ellipse with two distinct puzzle rings (`Target A` in blue and `Target B` in violet) positioned within the stylus's reachable drafting area.
+  - Added independent coverage tracking, `0–100%` clamping, and completion flags per target, plus separate `TARGET A`, `TARGET B`, and `TOTAL` percentages in the HUD.
+  - Preserved pause freezing, session reset, crank controls, coupled gears, and momentum.
+

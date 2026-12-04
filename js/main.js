@@ -31,11 +31,13 @@
     pauseMenu: document.getElementById("pauseMenuBtn")
   };
 
+  const hudTargetAValue = document.getElementById("hudTargetAValue");
+  const hudTargetBValue = document.getElementById("hudTargetBValue");
   const hudCompletionValue = document.getElementById("hudCompletionValue");
   const hudMomentumFill = document.getElementById("hudMomentumFill");
   const hudMomentumValue = document.getElementById("hudMomentumValue");
 
-  const TARGET_SAMPLE_COUNT = 36;
+  const TARGET_SAMPLE_COUNT = 24;
   const TARGET_TOLERANCE_SQ = 18 * 18;
   const COMPLETION_THRESHOLD = 90;
   const GEAR_RATIO = -12 / 18;
@@ -51,8 +53,7 @@
     momentum: 0,
     stylus: { x: 0, y: 0 },
     tracePoints: [],
-    targetSamples: [],
-    coveredSamples: [],
+    targets: [],
     completion: 0,
     isBlueprintCompleted: false
   };
@@ -115,53 +116,101 @@
     };
   }
 
-  function buildTargetSamples() {
-    const cx = Math.round(canvas.width * 0.5);
-    const cy = Math.round(canvas.height * 0.55) + 96;
+  function buildRingSamples(ringCx, ringCy, radius) {
     const samples = [];
     for (let i = 0; i < TARGET_SAMPLE_COUNT; i++) {
       const a = (i / TARGET_SAMPLE_COUNT) * Math.PI * 2;
       samples.push({
-        x: cx + Math.cos(a) * 76,
-        y: cy + Math.sin(a) * 44
+        x: ringCx + Math.cos(a) * radius,
+        y: ringCy + Math.sin(a) * radius
       });
     }
     return samples;
   }
 
+  function buildDualTargets() {
+    const cx = Math.round(canvas.width * 0.5);
+    const cy = Math.round(canvas.height * 0.55) + 96;
+    const radius = 34;
+
+    return [
+      {
+        id: "A",
+        cx: cx - 42,
+        cy: cy,
+        radius: radius,
+        samples: buildRingSamples(cx - 42, cy, radius),
+        covered: new Array(TARGET_SAMPLE_COUNT).fill(false),
+        completion: 0,
+        completed: false
+      },
+      {
+        id: "B",
+        cx: cx + 42,
+        cy: cy,
+        radius: radius,
+        samples: buildRingSamples(cx + 42, cy, radius),
+        covered: new Array(TARGET_SAMPLE_COUNT).fill(false),
+        completion: 0,
+        completed: false
+      }
+    ];
+  }
+
   function updateCompletionHud() {
+    const targetA = state.targets[0];
+    const targetB = state.targets[1];
+    if (hudTargetAValue && targetA) {
+      hudTargetAValue.textContent = targetA.completion + "%";
+    }
+    if (hudTargetBValue && targetB) {
+      hudTargetBValue.textContent = targetB.completion + "%";
+    }
     if (hudCompletionValue) {
       hudCompletionValue.textContent = state.completion + "%";
     }
   }
 
   function updateTargetCoverage() {
-    if (state.screen !== "game" || state.targetSamples.length === 0) {
+    if (state.screen !== "game" || state.targets.length === 0) {
       return;
     }
 
     const sx = state.stylus.x;
     const sy = state.stylus.y;
-    let coveredCount = 0;
+    let totalPct = 0;
+    let allCompleted = true;
 
-    for (let i = 0; i < state.targetSamples.length; i++) {
-      if (!state.coveredSamples[i]) {
-        const dx = sx - state.targetSamples[i].x;
-        const dy = sy - state.targetSamples[i].y;
-        if (dx * dx + dy * dy <= TARGET_TOLERANCE_SQ) {
-          state.coveredSamples[i] = true;
+    for (let t = 0; t < state.targets.length; t++) {
+      const target = state.targets[t];
+      let coveredCount = 0;
+
+      for (let i = 0; i < target.samples.length; i++) {
+        if (!target.covered[i]) {
+          const dx = sx - target.samples[i].x;
+          const dy = sy - target.samples[i].y;
+          if (dx * dx + dy * dy <= TARGET_TOLERANCE_SQ) {
+            target.covered[i] = true;
+          }
+        }
+        if (target.covered[i]) {
+          coveredCount++;
         }
       }
-      if (state.coveredSamples[i]) {
-        coveredCount++;
+
+      const pct = Math.round((coveredCount / target.samples.length) * 100);
+      target.completion = Math.min(100, Math.max(0, pct));
+      if (target.completion >= COMPLETION_THRESHOLD) {
+        target.completed = true;
       }
+      if (!target.completed) {
+        allCompleted = false;
+      }
+      totalPct += target.completion;
     }
 
-    const pct = Math.round((coveredCount / state.targetSamples.length) * 100);
-    state.completion = Math.min(100, Math.max(0, pct));
-    if (state.completion >= COMPLETION_THRESHOLD) {
-      state.isBlueprintCompleted = true;
-    }
+    state.completion = Math.min(100, Math.round(totalPct / state.targets.length));
+    state.isBlueprintCompleted = allCompleted;
     updateCompletionHud();
   }
 
@@ -205,8 +254,7 @@
     state.momentum = 0;
     state.stylus = computeStylusPosition(state.crankAngle);
     state.tracePoints = [{ x: state.stylus.x, y: state.stylus.y }];
-    state.targetSamples = buildTargetSamples();
-    state.coveredSamples = new Array(TARGET_SAMPLE_COUNT).fill(false);
+    state.targets = buildDualTargets();
     state.completion = 0;
     state.isBlueprintCompleted = false;
     updateTargetCoverage();
