@@ -34,7 +34,13 @@
   const state = {
     screen: "menu",
     crankAngle: 0,
-    crankSpeed: 1.5
+    crankSpeed: 2.4
+  };
+
+  const input = {
+    rotateCW: false,
+    rotateCCW: false,
+    isDragging: false
   };
 
   let animationFrameId = null;
@@ -42,6 +48,12 @@
 
   function showScreen(target) {
     state.screen = target;
+
+    if (target !== "game") {
+      input.rotateCW = false;
+      input.rotateCCW = false;
+      input.isDragging = false;
+    }
 
     Object.keys(screens).forEach(function (key) {
       const el = screens[key];
@@ -53,6 +65,23 @@
     if (gameHud) {
       gameHud.hidden = target !== "game" && target !== "paused";
     }
+  }
+
+  function getCanvasCoords(event) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (event.clientX - rect.left) * scaleX,
+      y: (event.clientY - rect.top) * scaleY
+    };
+  }
+
+  function updateCrankFromPointer(event) {
+    const pos = getCanvasCoords(event);
+    const cx = Math.round(canvas.width * 0.5);
+    const cy = Math.round(canvas.height * 0.55);
+    state.crankAngle = Math.atan2(pos.y - cy, pos.x - cx);
   }
 
   function bindEvents() {
@@ -101,11 +130,59 @@
         showScreen("menu");
       });
     }
+
+    window.addEventListener("keydown", function (event) {
+      if (state.screen !== "game") {
+        return;
+      }
+      if (event.code === "ArrowRight" || event.code === "KeyD") {
+        input.rotateCW = true;
+      } else if (event.code === "ArrowLeft" || event.code === "KeyA") {
+        input.rotateCCW = true;
+      }
+    });
+
+    window.addEventListener("keyup", function (event) {
+      if (event.code === "ArrowRight" || event.code === "KeyD") {
+        input.rotateCW = false;
+      } else if (event.code === "ArrowLeft" || event.code === "KeyA") {
+        input.rotateCCW = false;
+      }
+    });
+
+    window.addEventListener("blur", function () {
+      input.rotateCW = false;
+      input.rotateCCW = false;
+      input.isDragging = false;
+    });
+
+    canvas.addEventListener("mousedown", function (event) {
+      if (state.screen !== "game") {
+        return;
+      }
+      input.isDragging = true;
+      updateCrankFromPointer(event);
+    });
+
+    window.addEventListener("mousemove", function (event) {
+      if (!input.isDragging || state.screen !== "game") {
+        return;
+      }
+      updateCrankFromPointer(event);
+    });
+
+    window.addEventListener("mouseup", function () {
+      input.isDragging = false;
+    });
   }
 
   function update(dt) {
-    if (state.screen === "game") {
-      state.crankAngle = (state.crankAngle + state.crankSpeed * dt) % (Math.PI * 2);
+    if (state.screen !== "game" || input.isDragging) {
+      return;
+    }
+    const dir = (input.rotateCW ? 1 : 0) - (input.rotateCCW ? 1 : 0);
+    if (dir !== 0) {
+      state.crankAngle = (state.crankAngle + dir * state.crankSpeed * dt) % (Math.PI * 2);
     }
   }
 

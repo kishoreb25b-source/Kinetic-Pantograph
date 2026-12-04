@@ -89,3 +89,13 @@
   - Froze `crankAngle` updates when `state.screen === "paused"` and resumed seamlessly when returning to `game`.
   - Added `drawCrank` in `js/renderer.js` to render the rotating crank arm and handle connected to the central hub during `game` and `paused` states.
 
+## Phase 9: Crank Input Controls
+- **Status:** Complete
+- **Files Modified:**
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added keyboard controls (`ArrowRight`/`D` for clockwise, `ArrowLeft`/`A` for counterclockwise) with delta-time crank rotation.
+  - Added mouse drag controls around the central crank pivot (`Math.atan2` relative to `(width * 0.5, height * 0.55)`).
+  - Gated all crank input to `state.screen === "game"`, cleared held input on screen change or window blur, and removed automatic crank rotation.
+
