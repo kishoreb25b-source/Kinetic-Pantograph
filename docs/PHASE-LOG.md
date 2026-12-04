@@ -49,3 +49,12 @@
   - Added a `#pauseScreen` overlay with `RESUME` and `MENU` navigation buttons.
   - Added subtle workshop ruler ticks on the Canvas when in gameplay/paused state, keeping the `960x540` Canvas centered and responsive.
 
+## Phase 5: Mechanical World Background
+- **Status:** Complete
+- **Files Modified:**
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added an industrial workshop background rendered during `game` and `paused` states, including workshop wall/floor, subtle pipes, static background gears, a centered blueprint drafting board, and soft overhead lighting.
+  - Kept the central drafting area clear for future pantograph mechanics and preserved all Phase 1–4 menus, HUD, and pause overlay behavior.
+

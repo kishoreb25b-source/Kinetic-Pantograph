@@ -46,6 +46,129 @@
     ctx.strokeRect(inset, inset, width - inset * 2, height - inset * 2);
   }
 
+  function drawStaticGear(ctx, cx, cy, outerRadius, innerRadius, teeth) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = "rgba(110, 140, 170, 0.16)";
+    ctx.fillStyle = "rgba(18, 25, 34, 0.65)";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    const step = (Math.PI * 2) / teeth;
+    for (let i = 0; i < teeth; i++) {
+      const a0 = i * step;
+      const a1 = a0 + step * 0.25;
+      const a2 = a0 + step * 0.5;
+      const a3 = a0 + step * 0.75;
+      if (i === 0) {
+        ctx.moveTo(Math.cos(a0) * innerRadius, Math.sin(a0) * innerRadius);
+      } else {
+        ctx.lineTo(Math.cos(a0) * innerRadius, Math.sin(a0) * innerRadius);
+      }
+      ctx.lineTo(Math.cos(a1) * outerRadius, Math.sin(a1) * outerRadius);
+      ctx.lineTo(Math.cos(a2) * outerRadius, Math.sin(a2) * outerRadius);
+      ctx.lineTo(Math.cos(a3) * innerRadius, Math.sin(a3) * innerRadius);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, innerRadius * 0.45, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawWorkshopBackground(ctx, width, height) {
+    const floorY = Math.round(height * 0.82);
+
+    // Workshop wall & floor
+    const wallGrad = ctx.createLinearGradient(0, 0, 0, floorY);
+    wallGrad.addColorStop(0, "#10161d");
+    wallGrad.addColorStop(1, "#161f29");
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, width, floorY);
+
+    ctx.fillStyle = "#0d1218";
+    ctx.fillRect(0, floorY, width, height - floorY);
+
+    // Floor trim line
+    ctx.strokeStyle = "#2b3847";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, floorY);
+    ctx.lineTo(width, floorY);
+    ctx.stroke();
+
+    // Subtle overhead & side pipes
+    ctx.strokeStyle = "rgba(86, 110, 136, 0.22)";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(0, 62);
+    ctx.lineTo(width, 62);
+    ctx.moveTo(46, 62);
+    ctx.lineTo(46, floorY);
+    ctx.moveTo(width - 46, 62);
+    ctx.lineTo(width - 46, floorY);
+    ctx.stroke();
+
+    // Static background gears
+    drawStaticGear(ctx, 72, 118, 38, 30, 12);
+    drawStaticGear(ctx, width - 74, floorY - 46, 46, 37, 14);
+
+    // Centered drafting board / blueprint area
+    const boardX = Math.round(width * 0.09);
+    const boardY = 74;
+    const boardW = width - boardX * 2;
+    const boardH = height - boardY - 38;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "#131c26";
+    ctx.fillRect(boardX, boardY, boardW, boardH);
+    ctx.restore();
+
+    ctx.strokeStyle = "#334457";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(boardX, boardY, boardW, boardH);
+
+    // Blueprint grid inside drafting board
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(boardX, boardY, boardW, boardH);
+    ctx.clip();
+
+    ctx.strokeStyle = "rgba(108, 152, 196, 0.08)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = boardX + 24; x < boardX + boardW; x += 24) {
+      ctx.moveTo(x + 0.5, boardY);
+      ctx.lineTo(x + 0.5, boardY + boardH);
+    }
+    for (let y = boardY + 24; y < boardY + boardH; y += 24) {
+      ctx.moveTo(boardX, y + 0.5);
+      ctx.lineTo(boardX + boardW, y + 0.5);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Soft overhead workshop lighting
+    const lightGrad = ctx.createRadialGradient(
+      width * 0.5,
+      height * 0.32,
+      40,
+      width * 0.5,
+      height * 0.48,
+      width * 0.62
+    );
+    lightGrad.addColorStop(0, "rgba(126, 168, 212, 0.09)");
+    lightGrad.addColorStop(1, "rgba(0, 0, 0, 0.28)");
+    ctx.fillStyle = lightGrad;
+    ctx.fillRect(0, 0, width, height);
+  }
+
   function drawWorkshopMarks(ctx, width, height) {
     const inset = 14;
     ctx.strokeStyle = "rgba(126, 168, 212, 0.25)";
@@ -86,15 +209,20 @@
   }
 
   function renderFrame(ctx, width, height, state) {
+    const isGameplay = state && (state.screen === "game" || state.screen === "paused");
+
     ctx.fillStyle = BG_COLOR;
     ctx.fillRect(0, 0, width, height);
 
-    drawGrid(ctx, width, height);
-    drawFrame(ctx, width, height);
-    if (state && (state.screen === "game" || state.screen === "paused")) {
+    if (isGameplay) {
+      drawWorkshopBackground(ctx, width, height);
+      drawFrame(ctx, width, height);
       drawWorkshopMarks(ctx, width, height);
+    } else {
+      drawGrid(ctx, width, height);
+      drawFrame(ctx, width, height);
+      drawTitle(ctx, width, height, state);
     }
-    drawTitle(ctx, width, height, state);
   }
 
   global.Renderer = {
