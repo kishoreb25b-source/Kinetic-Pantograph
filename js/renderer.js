@@ -46,6 +46,25 @@
     ctx.strokeRect(inset, inset, width - inset * 2, height - inset * 2);
   }
 
+  function drawWorkshopMarks(ctx, width, height) {
+    const inset = 14;
+    ctx.strokeStyle = "rgba(126, 168, 212, 0.25)";
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    for (let x = inset + 24; x < width - inset; x += 24) {
+      const tick = (x - inset) % 120 === 0 ? 8 : 4;
+      ctx.moveTo(x + 0.5, height - inset);
+      ctx.lineTo(x + 0.5, height - inset - tick);
+    }
+    for (let y = inset + 48; y < height - inset; y += 24) {
+      const tick = (y - inset) % 120 === 0 ? 8 : 4;
+      ctx.moveTo(inset, y + 0.5);
+      ctx.lineTo(inset + tick, y + 0.5);
+    }
+    ctx.stroke();
+  }
+
   function drawTitle(ctx, width, height, state) {
     const centerX = width / 2;
     const centerY = height / 2;
@@ -59,10 +78,10 @@
 
     ctx.fillStyle = SUBTITLE_COLOR;
     ctx.font = "500 13px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
-    const subtitle =
-      state && state.screen === "game"
-        ? "GAMEPLAY PLACEHOLDER  //  CANVAS READY"
-        : "PHASE 3  //  MAIN MENU";
+    const isGameplay = state && (state.screen === "game" || state.screen === "paused");
+    const subtitle = isGameplay
+      ? "WORKSHOP DRAFTING BAY  //  HUD ACTIVE"
+      : "PHASE 3  //  MAIN MENU";
     ctx.fillText(subtitle, centerX, centerY + 26);
   }
 
@@ -72,6 +91,9 @@
 
     drawGrid(ctx, width, height);
     drawFrame(ctx, width, height);
+    if (state && (state.screen === "game" || state.screen === "paused")) {
+      drawWorkshopMarks(ctx, width, height);
+    }
     drawTitle(ctx, width, height, state);
   }
 

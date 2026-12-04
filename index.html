@@ -68,8 +68,40 @@
       </section>
 
       <div id="gameHud" class="game-hud" hidden>
-        <button id="gameBackBtn" class="mech-btn mech-btn--compact" type="button">MENU</button>
+        <div class="hud-group">
+          <div class="hud-item">
+            <span class="hud-label">LEVEL</span>
+            <span id="hudLevelName" class="hud-value">01 // DRAFTING BAY</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">TIME</span>
+            <span id="hudTimer" class="hud-value hud-mono">00:00.0</span>
+          </div>
+          <div class="hud-item hud-momentum">
+            <span class="hud-label">MOMENTUM</span>
+            <div class="meter-track" aria-hidden="true">
+              <div class="meter-fill" style="width: 35%;"></div>
+            </div>
+            <span id="hudMomentumValue" class="hud-value hud-mono">35%</span>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button id="pauseBtn" class="mech-btn mech-btn--compact" type="button">PAUSE</button>
+          <button id="gameBackBtn" class="mech-btn mech-btn--compact" type="button">MENU</button>
+        </div>
       </div>
+
+      <section id="pauseScreen" class="overlay-screen" aria-label="Pause Menu" hidden>
+        <div class="panel info-panel">
+          <p class="eyebrow">SIMULATION HALTED</p>
+          <h2 class="panel-title">PAUSED</h2>
+          <div class="divider" aria-hidden="true"></div>
+          <nav class="menu-actions" aria-label="Pause Navigation">
+            <button id="resumeBtn" class="mech-btn mech-btn--primary" type="button">RESUME</button>
+            <button id="pauseMenuBtn" class="mech-btn" type="button">MENU</button>
+          </nav>
+        </div>
+      </section>
     </div>
   </main>
 </body>

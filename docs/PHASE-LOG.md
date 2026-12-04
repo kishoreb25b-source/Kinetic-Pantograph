@@ -36,3 +36,16 @@
   - Added `HOW TO PLAY` and `SETTINGS` panels with `BACK` buttons, plus a `MENU` button on the placeholder game screen for client-side navigation without page reloads.
   - Preserved the existing `requestAnimationFrame` loop and `Renderer.renderFrame` architecture.
 
+## Phase 4: Gameplay Screen Layout & HUD
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `css/styles.css`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added a top mechanical HUD bar (`#gameHud`) with placeholder level name (`01 // DRAFTING BAY`), timer (`00:00.0`), momentum meter (`35%`), `PAUSE` button, and `MENU` button.
+  - Added a `#pauseScreen` overlay with `RESUME` and `MENU` navigation buttons.
+  - Added subtle workshop ruler ticks on the Canvas when in gameplay/paused state, keeping the `960x540` Canvas centered and responsive.
+

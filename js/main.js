@@ -14,7 +14,8 @@
   const screens = {
     menu: document.getElementById("menuScreen"),
     howToPlay: document.getElementById("howToPlayScreen"),
-    settings: document.getElementById("settingsScreen")
+    settings: document.getElementById("settingsScreen"),
+    paused: document.getElementById("pauseScreen")
   };
   const gameHud = document.getElementById("gameHud");
 
@@ -24,7 +25,10 @@
     settings: document.getElementById("settingsBtn"),
     howToPlayBack: document.getElementById("howToPlayBackBtn"),
     settingsBack: document.getElementById("settingsBackBtn"),
-    gameBack: document.getElementById("gameBackBtn")
+    pause: document.getElementById("pauseBtn"),
+    gameBack: document.getElementById("gameBackBtn"),
+    resume: document.getElementById("resumeBtn"),
+    pauseMenu: document.getElementById("pauseMenuBtn")
   };
 
   const state = {
@@ -44,7 +48,7 @@
     });
 
     if (gameHud) {
-      gameHud.hidden = target !== "game";
+      gameHud.hidden = target !== "game" && target !== "paused";
     }
   }
 
@@ -74,8 +78,23 @@
         showScreen("menu");
       });
     }
+    if (buttons.pause) {
+      buttons.pause.addEventListener("click", function () {
+        showScreen("paused");
+      });
+    }
     if (buttons.gameBack) {
       buttons.gameBack.addEventListener("click", function () {
+        showScreen("menu");
+      });
+    }
+    if (buttons.resume) {
+      buttons.resume.addEventListener("click", function () {
+        showScreen("game");
+      });
+    }
+    if (buttons.pauseMenu) {
+      buttons.pauseMenu.addEventListener("click", function () {
         showScreen("menu");
       });
     }

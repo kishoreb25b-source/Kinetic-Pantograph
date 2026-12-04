@@ -188,12 +188,69 @@ body {
 
 .game-hud {
   position: absolute;
-  top: 22px;
-  right: 22px;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, rgba(15, 20, 27, 0.92) 0%, rgba(15, 20, 27, 0.72) 100%);
+  border-bottom: 1px solid #2e3a48;
 }
 
 .game-hud[hidden] {
   display: none;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.hud-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-label {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #7f93a8;
+}
+
+.hud-value {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #e6edf5;
+}
+
+.hud-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-track {
+  width: 84px;
+  height: 8px;
+  background: #0d1218;
+  border: 1px solid #3a495c;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4b7aa8 0%, #7ea8d4 100%);
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 @media (max-width: 600px) {
