@@ -36,6 +36,8 @@
   const hudCompletionValue = document.getElementById("hudCompletionValue");
   const hudMomentumFill = document.getElementById("hudMomentumFill");
   const hudMomentumValue = document.getElementById("hudMomentumValue");
+  const hudWindPhase = document.getElementById("hudWindPhase");
+  const hudWindStrength = document.getElementById("hudWindStrength");
 
   const TARGET_SAMPLE_COUNT = 24;
   const TARGET_TOLERANCE_SQ = 18 * 18;
@@ -43,6 +45,11 @@
   const GEAR_RATIO = -12 / 18;
   const MOMENTUM_GAIN_RATE = 42;
   const MOMENTUM_DECAY_RATE = 18;
+  const WIND_GUST_DURATION = 3.5;
+  const WIND_LULL_DURATION = 4.5;
+  const WIND_GUST_TARGET = 80;
+  const WIND_LULL_TARGET = 15;
+  const WIND_BOOST_RATE = 10;
 
   const state = {
     screen: "menu",
@@ -51,6 +58,12 @@
     secondaryGearAngle: 0,
     crankSpeed: 2.4,
     momentum: 0,
+    wind: {
+      phase: "lull",
+      timer: 0,
+      duration: WIND_LULL_DURATION,
+      strength: WIND_LULL_TARGET
+    },
     stylus: { x: 0, y: 0 },
     tracePoints: [],
     targets: [],
@@ -247,11 +260,26 @@
     }
   }
 
+  function updateWindHud() {
+    if (hudWindPhase) {
+      hudWindPhase.textContent = state.wind.phase === "gust" ? "GUST" : "LULL";
+    }
+    if (hudWindStrength) {
+      hudWindStrength.textContent = Math.round(state.wind.strength) + "%";
+    }
+  }
+
   function resetGameplaySession() {
     state.crankAngle = 0;
     state.prevCrankAngle = 0;
     state.secondaryGearAngle = 0;
     state.momentum = 0;
+    state.wind = {
+      phase: "lull",
+      timer: 0,
+      duration: WIND_LULL_DURATION,
+      strength: WIND_LULL_TARGET
+    };
     state.stylus = computeStylusPosition(state.crankAngle);
     state.tracePoints = [{ x: state.stylus.x, y: state.stylus.y }];
     state.targets = buildDualTargets();
@@ -259,6 +287,7 @@
     state.isBlueprintCompleted = false;
     updateTargetCoverage();
     updateMomentumHud();
+    updateWindHud();
   }
 
   function updateCrankFromPointer(event) {
@@ -377,16 +406,36 @@
       }
     }
 
+    state.wind.timer += dt;
+    if (state.wind.timer >= state.wind.duration) {
+      state.wind.timer = 0;
+      if (state.wind.phase === "lull") {
+        state.wind.phase = "gust";
+        state.wind.duration = WIND_GUST_DURATION;
+      } else {
+        state.wind.phase = "lull";
+        state.wind.duration = WIND_LULL_DURATION;
+      }
+    }
+
+    const windTarget = state.wind.phase === "gust" ? WIND_GUST_TARGET : WIND_LULL_TARGET;
+    state.wind.strength += (windTarget - state.wind.strength) * Math.min(1, dt * 2.5);
+    state.wind.strength = Math.min(100, Math.max(0, state.wind.strength));
+
     const angleDelta = Math.abs(state.crankAngle - state.prevCrankAngle);
     state.prevCrankAngle = state.crankAngle;
     state.secondaryGearAngle = state.crankAngle * GEAR_RATIO;
 
+    const windBoost =
+      state.wind.phase === "gust" ? WIND_BOOST_RATE * (state.wind.strength / 100) * dt : 0;
+
     if (angleDelta > 0.0005) {
-      state.momentum = Math.min(100, state.momentum + MOMENTUM_GAIN_RATE * dt);
+      state.momentum = Math.min(100, state.momentum + MOMENTUM_GAIN_RATE * dt + windBoost);
     } else {
-      state.momentum = Math.max(0, state.momentum - MOMENTUM_DECAY_RATE * dt);
+      state.momentum = Math.max(0, Math.min(100, state.momentum - MOMENTUM_DECAY_RATE * dt + windBoost));
     }
     updateMomentumHud();
+    updateWindHud();
   }
 
   function loop(timestamp) {

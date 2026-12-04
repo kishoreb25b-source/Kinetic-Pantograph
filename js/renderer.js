@@ -437,6 +437,34 @@
     drawBolt(ctx, cx, cy, 4.5);
   }
 
+  function drawWindIndicators(ctx, width, height, state) {
+    const wind = state && state.wind ? state.wind : null;
+    if (!wind) {
+      return;
+    }
+
+    const strengthRatio = Math.min(1, Math.max(0, wind.strength / 100));
+    const alpha = 0.08 + strengthRatio * 0.28;
+    const streakLen = 28 + strengthRatio * 64;
+    const phaseOffset = (wind.timer || 0) * (wind.phase === "gust" ? 140 : 40);
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(155, 205, 245, " + alpha.toFixed(2) + ")";
+    ctx.lineWidth = wind.phase === "gust" ? 2 : 1;
+    ctx.lineCap = "round";
+
+    const rows = [98, 134, 172];
+    for (let i = 0; i < rows.length; i++) {
+      const y = rows[i];
+      const x = ((120 + i * 240 + phaseOffset) % (width - 160)) + 80;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + streakLen, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawWorkshopMarks(ctx, width, height) {
     const inset = 14;
     ctx.strokeStyle = "rgba(126, 168, 212, 0.25)";
@@ -486,6 +514,7 @@
       drawWorkshopBackground(ctx, width, height);
       drawFrame(ctx, width, height);
       drawWorkshopMarks(ctx, width, height);
+      drawWindIndicators(ctx, width, height, state);
       drawBlueprintTargetAndTrace(ctx, width, height, state);
       drawMechanicalOperator(ctx, width, height);
       drawCoupledGears(ctx, width, height, state);

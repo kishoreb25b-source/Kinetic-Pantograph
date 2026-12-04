@@ -146,3 +146,15 @@
   - Added independent coverage tracking, `0–100%` clamping, and completion flags per target, plus separate `TARGET A`, `TARGET B`, and `TOTAL` percentages in the HUD.
   - Preserved pause freezing, session reset, crank controls, coupled gears, and momentum.
 
+## Phase 14: Wind Gust & Lull System
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added `wind` state (`phase`, `timer`, `duration`, `strength` 0–100) alternating between `lull` (4.5s) and `gust` (3.5s) using delta time (`dt`).
+  - Integrated balanced wind boost during `gust` into the momentum system while preserving cranking control and `0–100` clamping.
+  - Added `#hudWindPhase` and `#hudWindStrength` to the HUD, subtle `drawWindIndicators` streaks on the Canvas, pause freezing, and session reset.
+
