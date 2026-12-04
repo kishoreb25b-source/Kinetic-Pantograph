@@ -10,7 +10,67 @@
 </head>
 <body>
   <main class="stage">
-    <canvas id="gameCanvas" width="960" height="540" aria-label="Kinetic Pantograph Canvas"></canvas>
+    <div class="viewport">
+      <canvas id="gameCanvas" width="960" height="540" aria-label="Kinetic Pantograph Canvas"></canvas>
+
+      <section id="menuScreen" class="overlay-screen is-active" aria-label="Main Menu">
+        <div class="panel menu-panel">
+          <p class="eyebrow">DRAFTING ENGINE // SERIES 01</p>
+          <h1 class="game-title">KINETIC PANTOGRAPH</h1>
+          <div class="divider" aria-hidden="true"></div>
+          <nav class="menu-actions" aria-label="Primary Navigation">
+            <button id="playBtn" class="mech-btn mech-btn--primary" type="button">PLAY</button>
+            <button id="howToPlayBtn" class="mech-btn" type="button">HOW TO PLAY</button>
+            <button id="settingsBtn" class="mech-btn" type="button">SETTINGS</button>
+          </nav>
+        </div>
+      </section>
+
+      <section id="howToPlayScreen" class="overlay-screen" aria-label="How To Play" hidden>
+        <div class="panel info-panel">
+          <p class="eyebrow">OPERATOR MANUAL</p>
+          <h2 class="panel-title">HOW TO PLAY</h2>
+          <div class="divider" aria-hidden="true"></div>
+          <ul class="instruction-list">
+            <li>Guide the kinetic pantograph arm along precision drafting paths.</li>
+            <li>Balance momentum and linkage tension to trace each blueprint.</li>
+            <li>Gameplay mechanics and controls will be introduced in upcoming phases.</li>
+          </ul>
+          <div class="panel-footer">
+            <button id="howToPlayBackBtn" class="mech-btn" type="button">BACK</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="settingsScreen" class="overlay-screen" aria-label="Settings" hidden>
+        <div class="panel info-panel">
+          <p class="eyebrow">SYSTEM CONFIGURATION</p>
+          <h2 class="panel-title">SETTINGS</h2>
+          <div class="divider" aria-hidden="true"></div>
+          <div class="settings-list">
+            <div class="setting-row">
+              <span>AUDIO OUTPUT</span>
+              <span class="setting-value">PLACEHOLDER</span>
+            </div>
+            <div class="setting-row">
+              <span>BLUEPRINT GRID</span>
+              <span class="setting-value">ENABLED</span>
+            </div>
+            <div class="setting-row">
+              <span>MECHANICAL HUD</span>
+              <span class="setting-value">STANDARD</span>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <button id="settingsBackBtn" class="mech-btn" type="button">BACK</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="gameHud" class="game-hud" hidden>
+        <button id="gameBackBtn" class="mech-btn mech-btn--compact" type="button">MENU</button>
+      </div>
+    </div>
   </main>
 </body>
 </html>

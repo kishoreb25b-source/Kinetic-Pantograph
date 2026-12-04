@@ -46,7 +46,7 @@
     ctx.strokeRect(inset, inset, width - inset * 2, height - inset * 2);
   }
 
-  function drawTitle(ctx, width, height) {
+  function drawTitle(ctx, width, height, state) {
     const centerX = width / 2;
     const centerY = height / 2;
 
@@ -59,16 +59,20 @@
 
     ctx.fillStyle = SUBTITLE_COLOR;
     ctx.font = "500 13px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
-    ctx.fillText("PHASE 1  //  PROJECT FOUNDATION", centerX, centerY + 26);
+    const subtitle =
+      state && state.screen === "game"
+        ? "GAMEPLAY PLACEHOLDER  //  CANVAS READY"
+        : "PHASE 3  //  MAIN MENU";
+    ctx.fillText(subtitle, centerX, centerY + 26);
   }
 
-  function renderFrame(ctx, width, height) {
+  function renderFrame(ctx, width, height, state) {
     ctx.fillStyle = BG_COLOR;
     ctx.fillRect(0, 0, width, height);
 
     drawGrid(ctx, width, height);
     drawFrame(ctx, width, height);
-    drawTitle(ctx, width, height);
+    drawTitle(ctx, width, height, state);
   }
 
   global.Renderer = {

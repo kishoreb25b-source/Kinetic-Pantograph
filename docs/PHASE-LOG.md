@@ -23,3 +23,16 @@
   - Confirmed `main.js` initializes the `960x540` 2D Canvas context and runs the `requestAnimationFrame` loop calling `window.Renderer.renderFrame`.
   - Verified all paths are valid with no missing files, broken imports, or duplicate code.
 
+## Phase 3: Main Menu UI
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `css/styles.css`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added a mechanical/industrial main menu overlay with the title `KINETIC PANTOGRAPH` and `PLAY`, `HOW TO PLAY`, and `SETTINGS` buttons with hover effects.
+  - Added `HOW TO PLAY` and `SETTINGS` panels with `BACK` buttons, plus a `MENU` button on the placeholder game screen for client-side navigation without page reloads.
+  - Preserved the existing `requestAnimationFrame` loop and `Renderer.renderFrame` architecture.
+
