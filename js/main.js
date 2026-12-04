@@ -32,15 +32,23 @@
   };
 
   const hudCompletionValue = document.getElementById("hudCompletionValue");
+  const hudMomentumFill = document.getElementById("hudMomentumFill");
+  const hudMomentumValue = document.getElementById("hudMomentumValue");
 
   const TARGET_SAMPLE_COUNT = 36;
   const TARGET_TOLERANCE_SQ = 18 * 18;
   const COMPLETION_THRESHOLD = 90;
+  const GEAR_RATIO = -12 / 18;
+  const MOMENTUM_GAIN_RATE = 42;
+  const MOMENTUM_DECAY_RATE = 18;
 
   const state = {
     screen: "menu",
     crankAngle: 0,
+    prevCrankAngle: 0,
+    secondaryGearAngle: 0,
     crankSpeed: 2.4,
+    momentum: 0,
     stylus: { x: 0, y: 0 },
     tracePoints: [],
     targetSamples: [],
@@ -180,8 +188,21 @@
     }
   }
 
+  function updateMomentumHud() {
+    const rounded = Math.round(state.momentum);
+    if (hudMomentumFill) {
+      hudMomentumFill.style.width = rounded + "%";
+    }
+    if (hudMomentumValue) {
+      hudMomentumValue.textContent = rounded + "%";
+    }
+  }
+
   function resetGameplaySession() {
     state.crankAngle = 0;
+    state.prevCrankAngle = 0;
+    state.secondaryGearAngle = 0;
+    state.momentum = 0;
     state.stylus = computeStylusPosition(state.crankAngle);
     state.tracePoints = [{ x: state.stylus.x, y: state.stylus.y }];
     state.targetSamples = buildTargetSamples();
@@ -189,6 +210,7 @@
     state.completion = 0;
     state.isBlueprintCompleted = false;
     updateTargetCoverage();
+    updateMomentumHud();
   }
 
   function updateCrankFromPointer(event) {
@@ -294,15 +316,29 @@
   }
 
   function update(dt) {
-    if (state.screen !== "game" || input.isDragging) {
+    if (state.screen !== "game") {
       return;
     }
-    const dir = (input.rotateCW ? 1 : 0) - (input.rotateCCW ? 1 : 0);
-    if (dir !== 0) {
-      state.crankAngle = (state.crankAngle + dir * state.crankSpeed * dt) % (Math.PI * 2);
-      state.stylus = computeStylusPosition(state.crankAngle);
-      recordTracePoint();
+
+    if (!input.isDragging) {
+      const dir = (input.rotateCW ? 1 : 0) - (input.rotateCCW ? 1 : 0);
+      if (dir !== 0) {
+        state.crankAngle = (state.crankAngle + dir * state.crankSpeed * dt) % (Math.PI * 2);
+        state.stylus = computeStylusPosition(state.crankAngle);
+        recordTracePoint();
+      }
     }
+
+    const angleDelta = Math.abs(state.crankAngle - state.prevCrankAngle);
+    state.prevCrankAngle = state.crankAngle;
+    state.secondaryGearAngle = state.crankAngle * GEAR_RATIO;
+
+    if (angleDelta > 0.0005) {
+      state.momentum = Math.min(100, state.momentum + MOMENTUM_GAIN_RATE * dt);
+    } else {
+      state.momentum = Math.max(0, state.momentum - MOMENTUM_DECAY_RATE * dt);
+    }
+    updateMomentumHud();
   }
 
   function loop(timestamp) {

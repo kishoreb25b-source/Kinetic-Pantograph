@@ -46,11 +46,12 @@
     ctx.strokeRect(inset, inset, width - inset * 2, height - inset * 2);
   }
 
-  function drawStaticGear(ctx, cx, cy, outerRadius, innerRadius, teeth) {
+  function drawGear(ctx, cx, cy, outerRadius, innerRadius, teeth, angle, strokeColor, fillColor) {
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.strokeStyle = "rgba(110, 140, 170, 0.16)";
-    ctx.fillStyle = "rgba(18, 25, 34, 0.65)";
+    ctx.rotate(angle || 0);
+    ctx.strokeStyle = strokeColor || "rgba(110, 140, 170, 0.16)";
+    ctx.fillStyle = fillColor || "rgba(18, 25, 34, 0.65)";
     ctx.lineWidth = 1.5;
 
     ctx.beginPath();
@@ -77,6 +78,10 @@
     ctx.arc(0, 0, innerRadius * 0.45, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
+  }
+
+  function drawStaticGear(ctx, cx, cy, outerRadius, innerRadius, teeth) {
+    drawGear(ctx, cx, cy, outerRadius, innerRadius, teeth, 0);
   }
 
   function drawWorkshopBackground(ctx, width, height) {
@@ -366,6 +371,23 @@
     drawBolt(ctx, rightEnd.x, rightEnd.y, 5);
   }
 
+  function drawCoupledGears(ctx, width, height, state) {
+    const cx = Math.round(width * 0.5);
+    const cy = Math.round(height * 0.55);
+    const crankAngle = state && typeof state.crankAngle === "number" ? state.crankAngle : 0;
+    const secondaryAngle =
+      state && typeof state.secondaryGearAngle === "number" ? state.secondaryGearAngle : 0;
+
+    // Primary drive gear on central hub
+    drawGear(ctx, cx, cy, 34, 27, 12, crankAngle, "#5d7a99", "rgba(32, 44, 58, 0.85)");
+
+    // Secondary coupled gear meshed to the right
+    const secX = cx + 68;
+    const secY = cy + 28;
+    drawGear(ctx, secX, secY, 44, 36, 18, secondaryAngle, "#7ea8d4", "rgba(26, 36, 48, 0.9)");
+    drawBolt(ctx, secX, secY, 4);
+  }
+
   function drawCrank(ctx, width, height, state) {
     const cx = Math.round(width * 0.5);
     const cy = Math.round(height * 0.55);
@@ -454,6 +476,7 @@
       drawWorkshopMarks(ctx, width, height);
       drawBlueprintTargetAndTrace(ctx, width, height, state);
       drawMechanicalOperator(ctx, width, height);
+      drawCoupledGears(ctx, width, height, state);
       drawPantographLinkage(ctx, width, height, state);
       drawCrank(ctx, width, height, state);
     } else {

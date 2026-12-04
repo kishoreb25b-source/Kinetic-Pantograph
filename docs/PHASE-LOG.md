@@ -122,3 +122,15 @@
   - Added `completion` (clamped 0–100%) and `isBlueprintCompleted` to `state`, updating `#hudCompletionValue` in the HUD during `game` state only.
   - Added a completed visual state (emerald target highlight + `BLUEPRINT COMPLETE` badge) on the drafting board and reset progress on session restart.
 
+## Phase 12: Coupled Gears & Momentum Transfer
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added reusable `drawGear` and `drawCoupledGears` in `js/renderer.js` with a 12-tooth primary drive gear and 18-tooth secondary gear (`-12/18` ratio, rotating in the opposite direction).
+  - Added `secondaryGearAngle` and `momentum` (clamped `0–100%`) to `state` in `js/main.js`, updated with delta time (`dt`) when cranking and decaying when idle.
+  - Connected `momentum` to `#hudMomentumFill` and `#hudMomentumValue`, froze updates on pause, and reset gear/momentum state on restart.
+
