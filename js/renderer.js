@@ -169,6 +169,98 @@
     ctx.fillRect(0, 0, width, height);
   }
 
+  function drawBolt(ctx, x, y, radius) {
+    ctx.fillStyle = "#8ea6bf";
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#1b242f";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  function drawMechanicalOperator(ctx, width, height) {
+    const cx = Math.round(width * 0.5);
+    const cy = Math.round(height * 0.55);
+
+    // Mounting platform
+    const baseW = 136;
+    const baseH = 92;
+    const baseX = cx - baseW / 2;
+    const baseY = cy - baseH / 2;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = "#1e2733";
+    ctx.fillRect(baseX, baseY, baseW, baseH);
+    ctx.restore();
+
+    ctx.strokeStyle = "#4b617a";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(baseX, baseY, baseW, baseH);
+
+    // Corner mounting bolts
+    const boltOffset = 10;
+    drawBolt(ctx, baseX + boltOffset, baseY + boltOffset, 3.5);
+    drawBolt(ctx, baseX + baseW - boltOffset, baseY + boltOffset, 3.5);
+    drawBolt(ctx, baseX + boltOffset, baseY + baseH - boltOffset, 3.5);
+    drawBolt(ctx, baseX + baseW - boltOffset, baseY + baseH - boltOffset, 3.5);
+
+    // Static metal arms extending from central hub
+    const leftElbow = { x: cx - 88, y: cy - 36 };
+    const rightElbow = { x: cx + 88, y: cy - 36 };
+    const leftEnd = { x: cx - 126, y: cy + 28 };
+    const rightEnd = { x: cx + 126, y: cy + 28 };
+
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Arm shadows/outlines
+    ctx.strokeStyle = "#10161d";
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(leftElbow.x, leftElbow.y);
+    ctx.lineTo(leftEnd.x, leftEnd.y);
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(rightElbow.x, rightElbow.y);
+    ctx.lineTo(rightEnd.x, rightEnd.y);
+    ctx.stroke();
+
+    // Arm metallic bodies
+    ctx.strokeStyle = "#3a4c61";
+    ctx.lineWidth = 9;
+    ctx.stroke();
+
+    // Joint pins
+    drawBolt(ctx, leftElbow.x, leftElbow.y, 6);
+    drawBolt(ctx, rightElbow.x, rightElbow.y, 6);
+    drawBolt(ctx, leftEnd.x, leftEnd.y, 5);
+    drawBolt(ctx, rightEnd.x, rightEnd.y, 5);
+
+    // Central hub
+    ctx.fillStyle = "#293544";
+    ctx.strokeStyle = "#7ea8d4";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#161d26";
+    ctx.strokeStyle = "#4b617a";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    drawBolt(ctx, cx, cy, 4.5);
+  }
+
   function drawWorkshopMarks(ctx, width, height) {
     const inset = 14;
     ctx.strokeStyle = "rgba(126, 168, 212, 0.25)";
@@ -218,6 +310,7 @@
       drawWorkshopBackground(ctx, width, height);
       drawFrame(ctx, width, height);
       drawWorkshopMarks(ctx, width, height);
+      drawMechanicalOperator(ctx, width, height);
     } else {
       drawGrid(ctx, width, height);
       drawFrame(ctx, width, height);

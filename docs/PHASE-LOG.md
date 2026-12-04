@@ -58,3 +58,13 @@
   - Added an industrial workshop background rendered during `game` and `paused` states, including workshop wall/floor, subtle pipes, static background gears, a centered blueprint drafting board, and soft overhead lighting.
   - Kept the central drafting area clear for future pantograph mechanics and preserved all Phase 1–4 menus, HUD, and pause overlay behavior.
 
+## Phase 6: Mechanical Operator Design
+- **Status:** Complete
+- **Files Modified:**
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added `drawMechanicalOperator` in `js/renderer.js` to render a static central mechanical assembly on the drafting board during `game` and `paused` states.
+  - Included a bolted mounting platform, central rotating hub, symmetric metal arms, and circular joint/bolt pins positioned relative to Canvas dimensions.
+  - Preserved all existing HUD, pause overlay, workshop background, and menu navigation.
+
