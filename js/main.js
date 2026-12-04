@@ -31,12 +31,22 @@
     pauseMenu: document.getElementById("pauseMenuBtn")
   };
 
+  const hudCompletionValue = document.getElementById("hudCompletionValue");
+
+  const TARGET_SAMPLE_COUNT = 36;
+  const TARGET_TOLERANCE_SQ = 18 * 18;
+  const COMPLETION_THRESHOLD = 90;
+
   const state = {
     screen: "menu",
     crankAngle: 0,
     crankSpeed: 2.4,
     stylus: { x: 0, y: 0 },
-    tracePoints: []
+    tracePoints: [],
+    targetSamples: [],
+    coveredSamples: [],
+    completion: 0,
+    isBlueprintCompleted: false
   };
 
   const input = {
@@ -97,10 +107,62 @@
     };
   }
 
+  function buildTargetSamples() {
+    const cx = Math.round(canvas.width * 0.5);
+    const cy = Math.round(canvas.height * 0.55) + 96;
+    const samples = [];
+    for (let i = 0; i < TARGET_SAMPLE_COUNT; i++) {
+      const a = (i / TARGET_SAMPLE_COUNT) * Math.PI * 2;
+      samples.push({
+        x: cx + Math.cos(a) * 76,
+        y: cy + Math.sin(a) * 44
+      });
+    }
+    return samples;
+  }
+
+  function updateCompletionHud() {
+    if (hudCompletionValue) {
+      hudCompletionValue.textContent = state.completion + "%";
+    }
+  }
+
+  function updateTargetCoverage() {
+    if (state.screen !== "game" || state.targetSamples.length === 0) {
+      return;
+    }
+
+    const sx = state.stylus.x;
+    const sy = state.stylus.y;
+    let coveredCount = 0;
+
+    for (let i = 0; i < state.targetSamples.length; i++) {
+      if (!state.coveredSamples[i]) {
+        const dx = sx - state.targetSamples[i].x;
+        const dy = sy - state.targetSamples[i].y;
+        if (dx * dx + dy * dy <= TARGET_TOLERANCE_SQ) {
+          state.coveredSamples[i] = true;
+        }
+      }
+      if (state.coveredSamples[i]) {
+        coveredCount++;
+      }
+    }
+
+    const pct = Math.round((coveredCount / state.targetSamples.length) * 100);
+    state.completion = Math.min(100, Math.max(0, pct));
+    if (state.completion >= COMPLETION_THRESHOLD) {
+      state.isBlueprintCompleted = true;
+    }
+    updateCompletionHud();
+  }
+
   function recordTracePoint() {
     const pts = state.tracePoints;
     const sx = state.stylus.x;
     const sy = state.stylus.y;
+
+    updateTargetCoverage();
 
     if (pts.length === 0) {
       pts.push({ x: sx, y: sy });
@@ -122,6 +184,11 @@
     state.crankAngle = 0;
     state.stylus = computeStylusPosition(state.crankAngle);
     state.tracePoints = [{ x: state.stylus.x, y: state.stylus.y }];
+    state.targetSamples = buildTargetSamples();
+    state.coveredSamples = new Array(TARGET_SAMPLE_COUNT).fill(false);
+    state.completion = 0;
+    state.isBlueprintCompleted = false;
+    updateTargetCoverage();
   }
 
   function updateCrankFromPointer(event) {

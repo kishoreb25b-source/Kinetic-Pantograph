@@ -286,12 +286,13 @@
   function drawBlueprintTargetAndTrace(ctx, width, height, state) {
     const cx = Math.round(width * 0.5);
     const cy = Math.round(height * 0.55);
+    const isCompleted = Boolean(state && state.isBlueprintCompleted);
 
     // Target blueprint path (dashed)
     ctx.save();
-    ctx.strokeStyle = "rgba(110, 180, 240, 0.45)";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = isCompleted ? "#4cd98c" : "rgba(110, 180, 240, 0.45)";
+    ctx.lineWidth = isCompleted ? 2.5 : 2;
+    ctx.setLineDash(isCompleted ? [] : [6, 6]);
     ctx.beginPath();
     ctx.ellipse(cx, cy + 96, 76, 44, 0, 0, Math.PI * 2);
     ctx.stroke();
@@ -301,7 +302,7 @@
     const pts = state && state.tracePoints ? state.tracePoints : [];
     if (pts.length > 1) {
       ctx.save();
-      ctx.strokeStyle = "#f0b35e";
+      ctx.strokeStyle = isCompleted ? "#7ef0b2" : "#f0b35e";
       ctx.lineWidth = 2.5;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
@@ -311,6 +312,26 @@
         ctx.lineTo(pts[i].x, pts[i].y);
       }
       ctx.stroke();
+      ctx.restore();
+    }
+
+    if (isCompleted) {
+      ctx.save();
+      ctx.fillStyle = "rgba(20, 42, 32, 0.85)";
+      ctx.strokeStyle = "#4cd98c";
+      ctx.lineWidth = 1.5;
+      const badgeW = 180;
+      const badgeH = 26;
+      const badgeX = cx - badgeW / 2;
+      const badgeY = height - 72;
+      ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
+      ctx.strokeRect(badgeX, badgeY, badgeW, badgeH);
+
+      ctx.fillStyle = "#7ef0b2";
+      ctx.font = "700 11px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("BLUEPRINT COMPLETE", cx, badgeY + badgeH / 2);
       ctx.restore();
     }
   }

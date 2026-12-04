@@ -110,3 +110,15 @@
   - Added `tracePoints` recording during `game` state, cleared on session start/restart (`PLAY`), and frozen when paused.
   - Rendered a dashed target blueprint ellipse and a distinct amber player trace line in `js/renderer.js`.
 
+## Phase 11: Target Alignment & Completion
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added 36-point target path sampling (`buildTargetSamples`) with an 18px tolerance radius and 90% completion threshold.
+  - Added `completion` (clamped 0–100%) and `isBlueprintCompleted` to `state`, updating `#hudCompletionValue` in the HUD during `game` state only.
+  - Added a completed visual state (emerald target highlight + `BLUEPRINT COMPLETE` badge) on the drafting board and reset progress on session restart.
+
