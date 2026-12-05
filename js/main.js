@@ -56,6 +56,7 @@
   const tutorialStepIndicator = document.getElementById("tutorialStepIndicator");
   const tutorialText = document.getElementById("tutorialText");
   const tutorialSkipBtn = document.getElementById("tutorialSkipBtn");
+  const soundToggleBtn = document.getElementById("soundToggleBtn");
 
   const TUTORIAL_STEPS = [
     "Welcome to Drafting Bay! Rotate the crank using A / D or Left / Right Arrow keys.",
@@ -260,6 +261,18 @@
     ];
   }
 
+  function playSound(effect) {
+    if (window.Sound) {
+      window.Sound.play(effect);
+    }
+  }
+
+  function updateSoundToggleUi() {
+    if (soundToggleBtn && window.Sound) {
+      soundToggleBtn.textContent = window.Sound.isEnabled() ? "ON" : "OFF";
+    }
+  }
+
   function formatTimeMMSS(totalSeconds) {
     const whole = Math.max(0, Math.floor(totalSeconds));
     const mins = Math.floor(whole / 60);
@@ -323,8 +336,12 @@
 
       const pct = Math.round((coveredCount / target.samples.length) * 100);
       target.completion = Math.min(100, Math.max(0, pct));
+      const wasTargetCompleted = target.completed;
       if (target.completion >= COMPLETION_THRESHOLD) {
         target.completed = true;
+      }
+      if (target.completed && !wasTargetCompleted) {
+        playSound("target");
       }
       if (!target.completed) {
         allCompleted = false;
@@ -341,6 +358,7 @@
     if (allCompleted && !wasCompleted && !state.isStalled && !state.isCollided) {
       state.score += COMPLETION_BONUS;
       updateScoreHud();
+      playSound("levelComplete");
       if (state.currentLevel === 1) {
         state.level2Unlocked = true;
       }
@@ -542,6 +560,7 @@
         input.isDragging = false;
         input.rotateCW = false;
         input.rotateCCW = false;
+        playSound("collision");
         showScreen("collision");
         return true;
       }
@@ -556,6 +575,7 @@
     state.crankAngle = Math.atan2(pos.y - cy, pos.x - cx);
     state.stylus = computeStylusPosition(state.crankAngle);
     recordTracePoint();
+    playSound("crank");
     checkHazardCollision();
   }
 
@@ -652,8 +672,18 @@
     }
     if (tutorialSkipBtn) {
       tutorialSkipBtn.addEventListener("click", function () {
+        playSound("click");
         state.tutorial.dismissed = true;
         updateTutorialBanner();
+      });
+    }
+    if (soundToggleBtn) {
+      soundToggleBtn.addEventListener("click", function () {
+        if (window.Sound) {
+          window.Sound.toggle();
+          updateSoundToggleUi();
+          playSound("click");
+        }
       });
     }
 
@@ -755,6 +785,9 @@
 
     if (angleDelta > 0.0005) {
       state.momentum = Math.min(100, state.momentum + MOMENTUM_GAIN_RATE * dt + windBoost);
+      if (!input.isDragging) {
+        playSound("crank");
+      }
     } else {
       state.momentum = Math.max(0, Math.min(100, state.momentum - cfg.momentumDecay * dt + windBoost));
     }
@@ -764,6 +797,7 @@
       if (state.stallGraceTimer >= STALL_GRACE_DURATION) {
         state.isStalled = true;
         state.stallFlashTimer = 0;
+        playSound("stall");
         showScreen("stalled");
       }
     } else {
@@ -799,6 +833,7 @@
 
   function start() {
     bindEvents();
+    updateSoundToggleUi();
     showScreen("menu");
     lastTimestamp = null;
 

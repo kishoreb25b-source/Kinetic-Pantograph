@@ -227,3 +227,15 @@
   - Added `score` (`25` points per newly covered target sample + `500` completion bonus, displayed in `#hudScoreValue`), preventing duplicate progress awards and never awarding completion bonuses on failure states.
   - Displayed final score and elapsed time on `#levelCompleteScreen` (`#levelCompleteStats`).
 
+## Phase 21: Sound System
+- **Status:** Complete
+- **Files Created / Modified:**
+  - `js/audio.js` (created)
+  - `index.html`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added `js/audio.js` using the native Web Audio API with lazy single-instance `AudioContext` creation, graceful fallback when unavailable, and `localStorage` persistence (`kineticPantograph.soundEnabled`).
+  - Added synthesized sound effects for UI clicks, throttled crank rotation, target completion, level completion, machine stall, and mechanical collision.
+  - Added `#soundToggleBtn` (`ON` / `OFF`) to `#settingsScreen`.
+
