@@ -23,6 +23,16 @@ body {
   align-items: center;
   justify-content: center;
   padding: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.game-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  max-width: 100%;
 }
 
 .viewport {
@@ -282,6 +292,62 @@ body {
   font-size: 13px;
   color: #e6edf5;
   line-height: 1.35;
+}
+
+.rules-panel {
+  width: 280px;
+  flex-shrink: 0;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, rgba(24, 32, 42, 0.96) 0%, rgba(15, 20, 27, 0.98) 100%);
+  border: 2px solid #2b3644;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(159, 196, 232, 0.06);
+}
+
+.rules-panel[hidden] {
+  display: none;
+}
+
+.rules-heading {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #e6edf5;
+  margin-bottom: 10px;
+}
+
+.rules-controls,
+.rules-list {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #c0cedc;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rules-controls {
+  list-style: none;
+}
+
+.rules-controls strong {
+  color: #7ea8d4;
+}
+
+.rules-list {
+  padding-left: 16px;
+}
+
+@media (max-width: 1280px) {
+  .game-layout {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .rules-panel {
+    width: min(960px, 100%);
+  }
 }
 
 @media (max-width: 600px) {

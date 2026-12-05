@@ -283,3 +283,15 @@
   - Added Level 5 (`05 // MASTER PANTOGRAPH`) with a golden futuristic laboratory theme (`theme: "master"`), unlocked upon completing Level 4.
   - Implemented 3 progressive stages (`1/3` Precision, `2/3` Mechanical, `3/3` Master) with stage-completion visual feedback, a final golden completion effect before `ALL LEVELS COMPLETE`, and independent `bestScores[5]` persistence.
 
+## Phase 26: Right-Side Rules & Controls Panel
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `css/styles.css`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added `#rulesPanel` on the right side of the `960x540` Canvas inside `.game-layout`, displaying Controls and Basic Rules in the existing industrial style.
+  - Configured responsive stacking below the Canvas on smaller screens (`max-width: 1280px`) without horizontal overflow.
+  - Gated `#rulesPanel` visibility to `game` and `paused` states only, preserving all gameplay and tutorial behavior.
+

@@ -63,6 +63,7 @@
   const tutorialText = document.getElementById("tutorialText");
   const tutorialSkipBtn = document.getElementById("tutorialSkipBtn");
   const soundToggleBtn = document.getElementById("soundToggleBtn");
+  const rulesPanel = document.getElementById("rulesPanel");
 
   const TUTORIAL_STEPS = [
     "Welcome to Drafting Bay! Rotate the crank using A / D or Left / Right Arrow keys.",
@@ -293,6 +294,9 @@
         target !== "stalled" &&
         target !== "levelComplete" &&
         target !== "collision";
+    }
+    if (rulesPanel) {
+      rulesPanel.hidden = target !== "game" && target !== "paused";
     }
     updateTutorialBanner();
   }

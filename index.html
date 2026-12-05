@@ -11,7 +11,8 @@
 </head>
 <body>
   <main class="stage">
-    <div class="viewport">
+    <div class="game-layout">
+      <div class="viewport">
       <canvas id="gameCanvas" width="960" height="540" aria-label="Kinetic Pantograph Canvas"></canvas>
 
       <section id="menuScreen" class="overlay-screen is-active" aria-label="Main Menu">
@@ -179,6 +180,29 @@
           <p id="tutorialText" class="tutorial-text"></p>
         </div>
         <button id="tutorialSkipBtn" class="mech-btn mech-btn--compact" type="button">SKIP</button>
+      </aside>
+      </div>
+
+      <aside id="rulesPanel" class="rules-panel" aria-label="Controls and Rules" hidden>
+        <p class="eyebrow">OPERATOR REFERENCE</p>
+        <h2 class="rules-heading">CONTROLS</h2>
+        <ul class="rules-controls">
+          <li><strong>A / D or Left / Right Arrow</strong> – Rotate the crank.</li>
+          <li><strong>Mouse click and drag</strong> – Rotate the crank manually.</li>
+          <li><strong>PAUSE</strong> – Pause the game.</li>
+          <li><strong>RETRY</strong> – Restart the current level.</li>
+        </ul>
+        <div class="divider" aria-hidden="true"></div>
+        <h2 class="rules-heading">BASIC RULES</h2>
+        <ol class="rules-list">
+          <li>Rotate the crank to operate the pantograph.</li>
+          <li>Maintain momentum to keep the machine running.</li>
+          <li>Guide the stylus through the blueprint targets.</li>
+          <li>Avoid red mechanical hazards.</li>
+          <li>Complete the required target coverage.</li>
+          <li>The machine stalls if momentum stays at zero for too long.</li>
+          <li>Gusts can help increase momentum; during lulls, keep cranking.</li>
+        </ol>
       </aside>
     </div>
   </main>
