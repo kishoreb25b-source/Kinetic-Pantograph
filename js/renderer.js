@@ -542,7 +542,12 @@
 
   function renderFrame(ctx, width, height, state) {
     const isGameplay =
-      state && (state.screen === "game" || state.screen === "paused" || state.screen === "stalled");
+      state &&
+      (state.screen === "game" ||
+        state.screen === "paused" ||
+        state.screen === "stalled" ||
+        state.screen === "levelComplete" ||
+        state.screen === "collision");
 
     ctx.fillStyle = BG_COLOR;
     ctx.fillRect(0, 0, width, height);

@@ -17,7 +17,8 @@
     settings: document.getElementById("settingsScreen"),
     paused: document.getElementById("pauseScreen"),
     stalled: document.getElementById("stallScreen"),
-    levelComplete: document.getElementById("levelCompleteScreen")
+    levelComplete: document.getElementById("levelCompleteScreen"),
+    collision: document.getElementById("collisionScreen")
   };
   const gameHud = document.getElementById("gameHud");
 
@@ -35,7 +36,9 @@
     stallMenu: document.getElementById("stallMenuBtn"),
     nextLevel: document.getElementById("nextLevelBtn"),
     levelReplay: document.getElementById("levelReplayBtn"),
-    levelMenu: document.getElementById("levelMenuBtn")
+    levelMenu: document.getElementById("levelMenuBtn"),
+    collisionRetry: document.getElementById("collisionRetryBtn"),
+    collisionMenu: document.getElementById("collisionMenuBtn")
   };
 
   const hudLevelName = document.getElementById("hudLevelName");
@@ -71,6 +74,7 @@
   const WIND_LULL_TARGET = 15;
   const WIND_BOOST_RATE = 10;
   const STALL_GRACE_DURATION = 1.5;
+  const STYLUS_RADIUS = 6.5;
 
   const LEVELS = [
     {
@@ -113,6 +117,7 @@
     crankSpeed: 2.4,
     momentum: 35,
     isStalled: false,
+    isCollided: false,
     stallGraceTimer: 0,
     stallFlashTimer: 0,
     wind: {
@@ -167,7 +172,8 @@
         target !== "game" &&
         target !== "paused" &&
         target !== "stalled" &&
-        target !== "levelComplete";
+        target !== "levelComplete" &&
+        target !== "collision";
     }
     updateTutorialBanner();
   }
@@ -443,6 +449,7 @@
     state.secondaryGearAngle = 0;
     state.momentum = 35;
     state.isStalled = false;
+    state.isCollided = false;
     state.stallGraceTimer = 0;
     state.stallFlashTimer = 0;
     state.wind = {
@@ -474,9 +481,43 @@
       h.angle = (h.angle + h.speed * dt) % (Math.PI * 2);
     }
 
+    if (checkHazardCollision()) {
+      return;
+    }
+
     updateMomentumHud();
     updateWindHud();
     updateTutorialBanner();
+  }
+
+  function checkHazardCollision() {
+    if (
+      state.screen !== "game" ||
+      state.isStalled ||
+      state.isCollided ||
+      state.isBlueprintCompleted
+    ) {
+      return false;
+    }
+
+    const sx = state.stylus.x;
+    const sy = state.stylus.y;
+
+    for (let i = 0; i < state.hazards.length; i++) {
+      const h = state.hazards[i];
+      const dx = sx - h.x;
+      const dy = sy - h.y;
+      const threshold = h.radius + STYLUS_RADIUS;
+      if (dx * dx + dy * dy <= threshold * threshold) {
+        state.isCollided = true;
+        input.isDragging = false;
+        input.rotateCW = false;
+        input.rotateCCW = false;
+        showScreen("collision");
+        return true;
+      }
+    }
+    return false;
   }
 
   function updateCrankFromPointer(event) {
@@ -486,6 +527,7 @@
     state.crankAngle = Math.atan2(pos.y - cy, pos.x - cx);
     state.stylus = computeStylusPosition(state.crankAngle);
     recordTracePoint();
+    checkHazardCollision();
   }
 
   function bindEvents() {
@@ -568,6 +610,17 @@
         showScreen("menu");
       });
     }
+    if (buttons.collisionRetry) {
+      buttons.collisionRetry.addEventListener("click", function () {
+        resetGameplaySession();
+        showScreen("game");
+      });
+    }
+    if (buttons.collisionMenu) {
+      buttons.collisionMenu.addEventListener("click", function () {
+        showScreen("menu");
+      });
+    }
     if (tutorialSkipBtn) {
       tutorialSkipBtn.addEventListener("click", function () {
         state.tutorial.dismissed = true;
@@ -576,7 +629,7 @@
     }
 
     window.addEventListener("keydown", function (event) {
-      if (state.screen !== "game" || state.isStalled) {
+      if (state.screen !== "game" || state.isStalled || state.isCollided) {
         return;
       }
       if (event.code === "ArrowRight" || event.code === "KeyD") {
@@ -603,7 +656,7 @@
     });
 
     canvas.addEventListener("mousedown", function (event) {
-      if (state.screen !== "game" || state.isStalled) {
+      if (state.screen !== "game" || state.isStalled || state.isCollided) {
         return;
       }
       input.isDragging = true;
@@ -612,7 +665,7 @@
     });
 
     window.addEventListener("mousemove", function (event) {
-      if (!input.isDragging || state.screen !== "game" || state.isStalled) {
+      if (!input.isDragging || state.screen !== "game" || state.isStalled || state.isCollided) {
         return;
       }
       updateCrankFromPointer(event);
@@ -629,7 +682,7 @@
       return;
     }
 
-    if (state.screen !== "game" || state.isStalled) {
+    if (state.screen !== "game" || state.isStalled || state.isCollided) {
       return;
     }
 
@@ -686,6 +739,10 @@
     for (let i = 0; i < state.hazards.length; i++) {
       const h = state.hazards[i];
       h.angle = (h.angle + h.speed * dt) % (Math.PI * 2);
+    }
+
+    if (checkHazardCollision()) {
+      return;
     }
 
     updateMomentumHud();

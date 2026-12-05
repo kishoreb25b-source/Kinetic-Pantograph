@@ -204,3 +204,15 @@
   - Added `drawHazards` in `js/renderer.js` using red industrial warning-gear styling during gameplay and paused states.
   - Froze hazard rotation while paused/stalled and reset hazard angles on level restart. No collision or damage logic added.
 
+## Phase 19: Collision & Failure System
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added circle-distance collision detection (`checkHazardCollision`) between `state.stylus` (`STYLUS_RADIUS = 6.5`) and `state.hazards`, gated to `game` state when not stalled, collided, or completed.
+  - Added `#collisionScreen` (`MECHANICAL COLLISION`) with `RETRY` (resets current level only, preserving `level2Unlocked`) and `MENU` buttons.
+  - Froze crank input, hazard animation, wind, momentum, and tracing on collision, preventing `#stallScreen` from appearing simultaneously.
+
