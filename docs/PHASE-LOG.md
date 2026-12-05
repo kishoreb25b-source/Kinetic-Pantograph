@@ -182,3 +182,14 @@
   - Guided the player through keyboard cranking, mouse dragging, wind/momentum management, dual-target tracing, and completing both targets before stalling.
   - Preserved pause, restart, stall, and menu navigation.
 
+## Phase 17: Level 2 Dual-Target Challenge
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added Level 2 (`02 // DUAL TARGET CHALLENGE`) unlocked upon completing Level 1, accessible via `#levelCompleteScreen` (`NEXT LEVEL`).
+  - Positioned Level 2 targets farther apart (`cx ± 54`, radius `28`), with higher momentum decay (`24/s`) and longer wind lulls (`5.0s` lull / `2.8s` gust).
+  - Updated `#hudLevelName` and `#tutorialBanner` to display Level 2's name and briefing while preserving Level 1 tutorial, pause, stall, and single-level restart.
+

@@ -16,7 +16,8 @@
     howToPlay: document.getElementById("howToPlayScreen"),
     settings: document.getElementById("settingsScreen"),
     paused: document.getElementById("pauseScreen"),
-    stalled: document.getElementById("stallScreen")
+    stalled: document.getElementById("stallScreen"),
+    levelComplete: document.getElementById("levelCompleteScreen")
   };
   const gameHud = document.getElementById("gameHud");
 
@@ -31,9 +32,13 @@
     resume: document.getElementById("resumeBtn"),
     pauseMenu: document.getElementById("pauseMenuBtn"),
     stallRestart: document.getElementById("stallRestartBtn"),
-    stallMenu: document.getElementById("stallMenuBtn")
+    stallMenu: document.getElementById("stallMenuBtn"),
+    nextLevel: document.getElementById("nextLevelBtn"),
+    levelReplay: document.getElementById("levelReplayBtn"),
+    levelMenu: document.getElementById("levelMenuBtn")
   };
 
+  const hudLevelName = document.getElementById("hudLevelName");
   const hudTargetAValue = document.getElementById("hudTargetAValue");
   const hudTargetBValue = document.getElementById("hudTargetBValue");
   const hudCompletionValue = document.getElementById("hudCompletionValue");
@@ -67,8 +72,34 @@
   const WIND_BOOST_RATE = 10;
   const STALL_GRACE_DURATION = 1.5;
 
+  const LEVELS = [
+    {
+      id: 1,
+      name: "01 // DRAFTING BAY",
+      targetOffsetX: 42,
+      targetRadius: 34,
+      momentumDecay: MOMENTUM_DECAY_RATE,
+      windGustDuration: WIND_GUST_DURATION,
+      windLullDuration: WIND_LULL_DURATION,
+      windBoostRate: WIND_BOOST_RATE
+    },
+    {
+      id: 2,
+      name: "02 // DUAL TARGET CHALLENGE",
+      targetOffsetX: 54,
+      targetRadius: 28,
+      momentumDecay: 24,
+      windGustDuration: 2.8,
+      windLullDuration: 5.0,
+      windBoostRate: 7,
+      intro: "Dual Target Challenge: Targets are farther apart and wind lulls last longer. Keep cranking!"
+    }
+  ];
+
   const state = {
     screen: "menu",
+    currentLevel: 1,
+    level2Unlocked: false,
     crankAngle: 0,
     prevCrankAngle: 0,
     secondaryGearAngle: 0,
@@ -124,7 +155,11 @@
     });
 
     if (gameHud) {
-      gameHud.hidden = target !== "game" && target !== "paused" && target !== "stalled";
+      gameHud.hidden =
+        target !== "game" &&
+        target !== "paused" &&
+        target !== "stalled" &&
+        target !== "levelComplete";
     }
     updateTutorialBanner();
   }
@@ -169,28 +204,34 @@
     return samples;
   }
 
+  function getLevelConfig() {
+    return LEVELS[state.currentLevel - 1] || LEVELS[0];
+  }
+
   function buildDualTargets() {
+    const cfg = getLevelConfig();
     const cx = Math.round(canvas.width * 0.5);
     const cy = Math.round(canvas.height * 0.55) + 96;
-    const radius = 34;
+    const radius = cfg.targetRadius;
+    const offsetX = cfg.targetOffsetX;
 
     return [
       {
         id: "A",
-        cx: cx - 42,
+        cx: cx - offsetX,
         cy: cy,
         radius: radius,
-        samples: buildRingSamples(cx - 42, cy, radius),
+        samples: buildRingSamples(cx - offsetX, cy, radius),
         covered: new Array(TARGET_SAMPLE_COUNT).fill(false),
         completion: 0,
         completed: false
       },
       {
         id: "B",
-        cx: cx + 42,
+        cx: cx + offsetX,
         cy: cy,
         radius: radius,
-        samples: buildRingSamples(cx + 42, cy, radius),
+        samples: buildRingSamples(cx + offsetX, cy, radius),
         covered: new Array(TARGET_SAMPLE_COUNT).fill(false),
         completion: 0,
         completed: false
@@ -251,8 +292,19 @@
     }
 
     state.completion = Math.min(100, Math.round(totalPct / state.targets.length));
+    const wasCompleted = state.isBlueprintCompleted;
     state.isBlueprintCompleted = allCompleted;
     updateCompletionHud();
+
+    if (allCompleted && !wasCompleted) {
+      if (state.currentLevel === 1) {
+        state.level2Unlocked = true;
+      }
+      if (buttons.nextLevel) {
+        buttons.nextLevel.hidden = !(state.currentLevel === 1 && state.level2Unlocked);
+      }
+      showScreen("levelComplete");
+    }
   }
 
   function recordTracePoint() {
@@ -301,14 +353,26 @@
     if (!tutorialBanner) {
       return;
     }
+    const cfg = getLevelConfig();
+    const isLevel2 = state.currentLevel === 2;
     const visible =
       state.screen === "game" &&
       state.tutorial.active &&
       !state.tutorial.dismissed &&
-      state.tutorial.step < TUTORIAL_STEPS.length;
+      (isLevel2 || state.tutorial.step < TUTORIAL_STEPS.length);
 
     tutorialBanner.hidden = !visible;
     if (!visible) {
+      return;
+    }
+
+    if (isLevel2) {
+      if (tutorialStepIndicator) {
+        tutorialStepIndicator.textContent = "LEVEL 2 // BRIEFING";
+      }
+      if (tutorialText) {
+        tutorialText.textContent = cfg.intro;
+      }
       return;
     }
 
@@ -351,6 +415,7 @@
   }
 
   function resetGameplaySession() {
+    const cfg = getLevelConfig();
     state.crankAngle = 0;
     state.prevCrankAngle = 0;
     state.secondaryGearAngle = 0;
@@ -361,7 +426,7 @@
     state.wind = {
       phase: "lull",
       timer: 0,
-      duration: WIND_LULL_DURATION,
+      duration: cfg.windLullDuration,
       strength: WIND_LULL_TARGET
     };
     state.stylus = computeStylusPosition(state.crankAngle);
@@ -377,6 +442,9 @@
       usedMouse: false,
       initialWindPhase: "lull"
     };
+    if (hudLevelName) {
+      hudLevelName.textContent = cfg.name;
+    }
     updateTargetCoverage();
     updateMomentumHud();
     updateWindHud();
@@ -395,6 +463,7 @@
   function bindEvents() {
     if (buttons.play) {
       buttons.play.addEventListener("click", function () {
+        state.currentLevel = 1;
         resetGameplaySession();
         showScreen("game");
       });
@@ -447,6 +516,27 @@
     }
     if (buttons.stallMenu) {
       buttons.stallMenu.addEventListener("click", function () {
+        showScreen("menu");
+      });
+    }
+    if (buttons.nextLevel) {
+      buttons.nextLevel.addEventListener("click", function () {
+        if (!state.level2Unlocked) {
+          return;
+        }
+        state.currentLevel = 2;
+        resetGameplaySession();
+        showScreen("game");
+      });
+    }
+    if (buttons.levelReplay) {
+      buttons.levelReplay.addEventListener("click", function () {
+        resetGameplaySession();
+        showScreen("game");
+      });
+    }
+    if (buttons.levelMenu) {
+      buttons.levelMenu.addEventListener("click", function () {
         showScreen("menu");
       });
     }
@@ -524,15 +614,16 @@
       }
     }
 
+    const cfg = getLevelConfig();
     state.wind.timer += dt;
     if (state.wind.timer >= state.wind.duration) {
       state.wind.timer = 0;
       if (state.wind.phase === "lull") {
         state.wind.phase = "gust";
-        state.wind.duration = WIND_GUST_DURATION;
+        state.wind.duration = cfg.windGustDuration;
       } else {
         state.wind.phase = "lull";
-        state.wind.duration = WIND_LULL_DURATION;
+        state.wind.duration = cfg.windLullDuration;
       }
     }
 
@@ -545,12 +636,12 @@
     state.secondaryGearAngle = state.crankAngle * GEAR_RATIO;
 
     const windBoost =
-      state.wind.phase === "gust" ? WIND_BOOST_RATE * (state.wind.strength / 100) * dt : 0;
+      state.wind.phase === "gust" ? cfg.windBoostRate * (state.wind.strength / 100) * dt : 0;
 
     if (angleDelta > 0.0005) {
       state.momentum = Math.min(100, state.momentum + MOMENTUM_GAIN_RATE * dt + windBoost);
     } else {
-      state.momentum = Math.max(0, Math.min(100, state.momentum - MOMENTUM_DECAY_RATE * dt + windBoost));
+      state.momentum = Math.max(0, Math.min(100, state.momentum - cfg.momentumDecay * dt + windBoost));
     }
 
     if (state.momentum <= 0) {
