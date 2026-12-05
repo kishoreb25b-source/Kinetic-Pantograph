@@ -27,6 +27,7 @@
     playLevel2: document.getElementById("playLevel2Btn"),
     playLevel3: document.getElementById("playLevel3Btn"),
     playLevel4: document.getElementById("playLevel4Btn"),
+    playLevel5: document.getElementById("playLevel5Btn"),
     howToPlay: document.getElementById("howToPlayBtn"),
     settings: document.getElementById("settingsBtn"),
     howToPlayBack: document.getElementById("howToPlayBackBtn"),
@@ -156,6 +157,57 @@
         { x: 250, y: 225, radius: 22, speed: 2.2, moveAmpX: 28, moveSpeed: 1.4 },
         { x: 710, y: 225, radius: 22, speed: -2.2, moveAmpX: 28, moveSpeed: -1.4 }
       ]
+    },
+    {
+      id: 5,
+      name: "05 // MASTER PANTOGRAPH",
+      theme: "master",
+      intro: "Master Pantograph: Complete all 3 laboratory stages!",
+      stages: [
+        {
+          label: "1/3",
+          targetShape: "ring",
+          targetOffsetX: 48,
+          targetRadius: 27,
+          momentumDecay: 24,
+          windGustDuration: 3.0,
+          windLullDuration: 4.8,
+          windBoostRate: 10,
+          hazards: [
+            { x: 250, y: 225, radius: 22, speed: 1.9, moveAmpX: 20, moveSpeed: 1.2 },
+            { x: 710, y: 225, radius: 22, speed: -1.9, moveAmpX: 20, moveSpeed: -1.2 }
+          ]
+        },
+        {
+          label: "2/3",
+          targetShape: "zigzag",
+          targetOffsetX: 52,
+          targetRadius: 25,
+          momentumDecay: 26,
+          windGustDuration: 2.8,
+          windLullDuration: 5.0,
+          windBoostRate: 11,
+          hazards: [
+            { x: 245, y: 220, radius: 22, speed: 2.2, moveAmpX: 28, moveSpeed: 1.6 },
+            { x: 715, y: 220, radius: 22, speed: -2.2, moveAmpX: 28, moveSpeed: -1.6 }
+          ]
+        },
+        {
+          label: "3/3",
+          targetShape: "master",
+          targetOffsetX: 54,
+          targetRadius: 25,
+          momentumDecay: 28,
+          windGustDuration: 3.2,
+          windLullDuration: 5.5,
+          windBoostRate: 14,
+          hazards: [
+            { x: 240, y: 215, radius: 22, speed: 2.4, moveAmpX: 30, moveSpeed: 1.8 },
+            { x: 720, y: 215, radius: 22, speed: -2.4, moveAmpX: 30, moveSpeed: -1.8 },
+            { x: 480, y: 165, radius: 20, speed: 2.0, moveAmpX: 36, moveSpeed: 1.5 }
+          ]
+        }
+      ]
     }
   ];
 
@@ -164,8 +216,12 @@
     currentLevel: 1,
     unlockedLevel: 1,
     level2Unlocked: false,
-    bestScores: { 1: 0, 2: 0, 3: 0, 4: 0 },
+    bestScores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
     levelTheme: "workshop",
+    stageIndex: 0,
+    stageFlashTimer: 0,
+    pendingFinalVictory: false,
+    finalVictoryTimer: 0,
     crankAngle: 0,
     prevCrankAngle: 0,
     secondaryGearAngle: 0,
@@ -273,7 +329,12 @@
     const samples = [];
     for (let i = 0; i < TARGET_SAMPLE_COUNT; i++) {
       const a = (i / TARGET_SAMPLE_COUNT) * Math.PI * 2;
-      const rMod = shape === "zigzag" ? radius * (i % 2 === 0 ? 1.15 : 0.78) : radius;
+      let rMod = radius;
+      if (shape === "zigzag") {
+        rMod = radius * (i % 2 === 0 ? 1.15 : 0.78);
+      } else if (shape === "master") {
+        rMod = radius * (i % 3 === 0 ? 1.2 : 0.76);
+      }
       samples.push({
         x: ringCx + Math.cos(a) * rMod,
         y: ringCy + Math.sin(a) * rMod
@@ -283,7 +344,14 @@
   }
 
   function getLevelConfig() {
-    return LEVELS[state.currentLevel - 1] || LEVELS[0];
+    const base = LEVELS[state.currentLevel - 1] || LEVELS[0];
+    if (base.stages && base.stages.length > 0) {
+      const stage = base.stages[state.stageIndex] || base.stages[0];
+      return Object.assign({}, base, stage, {
+        name: base.name + " (" + stage.label + ")"
+      });
+    }
+    return base;
   }
 
   function buildDualTargets() {
@@ -332,13 +400,13 @@
       if (parsed && typeof parsed === "object") {
         const unlocked = Number(parsed.unlockedLevel);
         if (Number.isFinite(unlocked) && unlocked >= 1) {
-          state.unlockedLevel = Math.min(4, Math.floor(unlocked));
+          state.unlockedLevel = Math.min(5, Math.floor(unlocked));
         } else if (parsed.level2Unlocked) {
           state.unlockedLevel = 2;
         }
         state.level2Unlocked = state.unlockedLevel >= 2;
         if (parsed.bestScores && typeof parsed.bestScores === "object") {
-          for (let lvl = 1; lvl <= 4; lvl++) {
+          for (let lvl = 1; lvl <= 5; lvl++) {
             const val = Number(parsed.bestScores[lvl]);
             state.bestScores[lvl] = Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
           }
@@ -347,7 +415,7 @@
     } catch (e) {
       state.unlockedLevel = 1;
       state.level2Unlocked = false;
-      state.bestScores = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      state.bestScores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
     }
   }
 
@@ -375,6 +443,9 @@
     }
     if (buttons.playLevel4) {
       buttons.playLevel4.hidden = state.unlockedLevel < 4;
+    }
+    if (buttons.playLevel5) {
+      buttons.playLevel5.hidden = state.unlockedLevel < 5;
     }
   }
 
@@ -473,10 +544,30 @@
     updateScoreHud();
 
     if (allCompleted && !wasCompleted && !state.isStalled && !state.isCollided) {
+      const baseCfg = LEVELS[state.currentLevel - 1] || LEVELS[0];
+      if (baseCfg.stages && state.stageIndex < baseCfg.stages.length - 1) {
+        state.score += 250;
+        updateScoreHud();
+        playSound("target");
+        state.stageIndex += 1;
+        state.stageFlashTimer = 0.8;
+        const nextCfg = getLevelConfig();
+        state.targets = buildDualTargets();
+        state.hazards = buildLevelHazards();
+        state.tracePoints = [{ x: state.stylus.x, y: state.stylus.y }];
+        state.completion = 0;
+        state.isBlueprintCompleted = false;
+        if (hudLevelName) {
+          hudLevelName.textContent = nextCfg.name;
+        }
+        updateTargetCoverage();
+        return;
+      }
+
       state.score += COMPLETION_BONUS;
       updateScoreHud();
       playSound("levelComplete");
-      if (state.currentLevel < 4 && state.unlockedLevel < state.currentLevel + 1) {
+      if (state.currentLevel < 5 && state.unlockedLevel < state.currentLevel + 1) {
         state.unlockedLevel = state.currentLevel + 1;
       }
       state.level2Unlocked = state.unlockedLevel >= 2;
@@ -487,11 +578,11 @@
       saveProgress();
       updateMenuUnlockUi();
       if (buttons.nextLevel) {
-        buttons.nextLevel.hidden = !(state.currentLevel < 4 && state.unlockedLevel >= state.currentLevel + 1);
+        buttons.nextLevel.hidden = !(state.currentLevel < 5 && state.unlockedLevel >= state.currentLevel + 1);
       }
       if (levelCompleteTitle) {
         levelCompleteTitle.textContent =
-          state.currentLevel === 4 ? "ALL LEVELS COMPLETE" : "LEVEL COMPLETE";
+          state.currentLevel === 5 ? "ALL LEVELS COMPLETE" : "LEVEL COMPLETE";
       }
       if (levelCompleteStats) {
         levelCompleteStats.textContent =
@@ -501,7 +592,12 @@
         levelCompleteBest.textContent =
           "BEST SCORE (LVL " + lvlKey + "): " + (state.bestScores[lvlKey] || 0);
       }
-      showScreen("levelComplete");
+      if (state.currentLevel === 5) {
+        state.pendingFinalVictory = true;
+        state.finalVictoryTimer = 0.9;
+      } else {
+        showScreen("levelComplete");
+      }
     }
   }
 
@@ -630,6 +726,10 @@
   }
 
   function resetGameplaySession() {
+    state.stageIndex = 0;
+    state.stageFlashTimer = 0;
+    state.pendingFinalVictory = false;
+    state.finalVictoryTimer = 0;
     const cfg = getLevelConfig();
     state.levelTheme = cfg.theme || "workshop";
     state.crankAngle = 0;
@@ -757,6 +857,17 @@
         showScreen("game");
       });
     }
+    if (buttons.playLevel5) {
+      buttons.playLevel5.addEventListener("click", function () {
+        if (state.unlockedLevel < 5) {
+          return;
+        }
+        playSound("click");
+        state.currentLevel = 5;
+        resetGameplaySession();
+        showScreen("game");
+      });
+    }
     if (buttons.howToPlay) {
       buttons.howToPlay.addEventListener("click", function () {
         showScreen("howToPlay");
@@ -824,7 +935,7 @@
     }
     if (buttons.nextLevel) {
       buttons.nextLevel.addEventListener("click", function () {
-        if (state.currentLevel >= 4 || state.unlockedLevel < state.currentLevel + 1) {
+        if (state.currentLevel >= 5 || state.unlockedLevel < state.currentLevel + 1) {
           return;
         }
         playSound("click");
@@ -927,6 +1038,19 @@
     }
 
     if (state.screen !== "game" || state.isStalled || state.isCollided) {
+      return;
+    }
+
+    if (state.stageFlashTimer > 0) {
+      state.stageFlashTimer = Math.max(0, state.stageFlashTimer - dt);
+    }
+
+    if (state.pendingFinalVictory) {
+      state.finalVictoryTimer -= dt;
+      if (state.finalVictoryTimer <= 0) {
+        state.pendingFinalVictory = false;
+        showScreen("levelComplete");
+      }
       return;
     }
 

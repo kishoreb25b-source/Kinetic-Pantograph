@@ -96,6 +96,9 @@
     } else if (theme === "storm") {
       wallGrad.addColorStop(0, "#0b111c");
       wallGrad.addColorStop(1, "#121f33");
+    } else if (theme === "master") {
+      wallGrad.addColorStop(0, "#1a150a");
+      wallGrad.addColorStop(1, "#261e0d");
     } else {
       wallGrad.addColorStop(0, "#10161d");
       wallGrad.addColorStop(1, "#161f29");
@@ -183,7 +186,9 @@
         ? "rgba(240, 120, 48, 0.14)"
         : theme === "storm"
           ? "rgba(80, 165, 255, 0.14)"
-          : "rgba(126, 168, 212, 0.09)"
+          : theme === "master"
+            ? "rgba(245, 195, 75, 0.16)"
+            : "rgba(126, 168, 212, 0.09)"
     );
     lightGrad.addColorStop(1, "rgba(0, 0, 0, 0.28)");
     ctx.fillStyle = lightGrad;
@@ -320,7 +325,7 @@
       ctx.lineWidth = target.completed ? 2.5 : 2;
       ctx.setLineDash(target.completed ? [] : [6, 5]);
       ctx.beginPath();
-      if (target.shape === "zigzag" && target.samples && target.samples.length > 0) {
+      if ((target.shape === "zigzag" || target.shape === "master") && target.samples && target.samples.length > 0) {
         ctx.moveTo(target.samples[0].x, target.samples[0].y);
         for (let s = 1; s < target.samples.length; s++) {
           ctx.lineTo(target.samples[s].x, target.samples[s].y);
@@ -553,7 +558,18 @@
   }
 
   function drawStallEffect(ctx, width, height, state) {
-    if (!state || !state.isStalled) {
+    if (!state) {
+      return;
+    }
+    if (state.stageFlashTimer > 0 || state.pendingFinalVictory) {
+      ctx.save();
+      ctx.fillStyle = state.pendingFinalVictory
+        ? "rgba(245, 195, 75, 0.22)"
+        : "rgba(76, 217, 140, 0.16)";
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    }
+    if (!state.isStalled) {
       return;
     }
     const flash = Math.max(0, 1 - (state.stallFlashTimer || 0) / 0.6);

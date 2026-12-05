@@ -272,3 +272,14 @@
   - Added Level 4 (`04 // STORM CIRCUIT`) with an electric storm atmosphere, moving targets, stronger gusts/longer lulls, and patrolling hazards.
   - Extended `unlockedLevel` (1–4) and independent `bestScores` (1–4) persistence in `localStorage` with backward compatibility for `level2Unlocked`.
 
+## Phase 25: Level 5 – Master Pantograph
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added Level 5 (`05 // MASTER PANTOGRAPH`) with a golden futuristic laboratory theme (`theme: "master"`), unlocked upon completing Level 4.
+  - Implemented 3 progressive stages (`1/3` Precision, `2/3` Mechanical, `3/3` Master) with stage-completion visual feedback, a final golden completion effect before `ALL LEVELS COMPLETE`, and independent `bestScores[5]` persistence.
+
