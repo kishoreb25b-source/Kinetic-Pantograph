@@ -306,3 +306,13 @@
   - Added level-specific title and objective (`#rulesLevelTitle`, `#rulesLevelObjective`) to `#rulesPanel` for all 5 levels while keeping common Controls and Basic Rules visible.
   - Replaced `#howToPlayScreen` with a 7-step guided tutorial (`NEXT`, `BACK`, `SKIP`, `START GAME`) that automatically runs before a player's first gameplay session, persists completion/skip in `localStorage` (`kineticPantograph.tutorialCompleted`), and can be replayed from `HOW TO PLAY`.
 
+## Phase 28: Final Testing, Bug Fixes & Polish
+- **Status:** Complete
+- **Files Inspected:** `index.html`, `css/styles.css`, `js/main.js`, `js/renderer.js`, `js/audio.js`, `docs/PHASE-LOG.md`
+- **Files Modified:**
+  - `docs/PHASE-LOG.md`
+- **Bugs Discovered & Fixed:** None found during static inspection; all screen transitions, input guards, single-instance `requestAnimationFrame` / `AudioContext` lifecycles, and `localStorage` fallbacks are intact.
+- **Checks Performed:** Static code inspection of all 5 levels, guided tutorial, right-side rules panel, collision/stall mutual exclusion, and persistence logic.
+- **Browser & Screen-Size Testing:** Not performed in a live browser environment.
+- **Remaining Issues:** Interactive browser verification across desktop and mobile viewports remains for final manual review.
+
