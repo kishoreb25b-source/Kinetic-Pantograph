@@ -64,6 +64,70 @@
   const tutorialSkipBtn = document.getElementById("tutorialSkipBtn");
   const soundToggleBtn = document.getElementById("soundToggleBtn");
   const rulesPanel = document.getElementById("rulesPanel");
+  const rulesLevelTitle = document.getElementById("rulesLevelTitle");
+  const rulesLevelObjective = document.getElementById("rulesLevelObjective");
+  const guidedStepIndicator = document.getElementById("guidedStepIndicator");
+  const guidedStepTitle = document.getElementById("guidedStepTitle");
+  const guidedStepBody = document.getElementById("guidedStepBody");
+  const guidedBackBtn = document.getElementById("guidedBackBtn");
+  const guidedNextBtn = document.getElementById("guidedNextBtn");
+  const guidedStartBtn = document.getElementById("guidedStartBtn");
+
+  const LEVEL_INSTRUCTIONS = {
+    1: {
+      title: "Level 1 – Drafting Bay",
+      objective: "Learn the controls and trace circular targets."
+    },
+    2: {
+      title: "Level 2 – Neon Gearworks",
+      objective: "Complete dual targets and avoid moving gears."
+    },
+    3: {
+      title: "Level 3 – Furnace Core",
+      objective: "Trace zigzag paths while managing heat pressure."
+    },
+    4: {
+      title: "Level 4 – Storm Circuit",
+      objective: "Handle strong wind, longer lulls, moving hazards, and changing targets."
+    },
+    5: {
+      title: "Level 5 – Master Pantograph",
+      objective: "Complete three challenging stages with complex blueprints, wind, and moving hazards."
+    }
+  };
+
+  const GUIDED_TUTORIAL_STEPS = [
+    {
+      title: "MEET THE MACHINE",
+      body: "The rotating crank drives the pantograph linkage and moves the bottom stylus across the blueprint."
+    },
+    {
+      title: "KEYBOARD CONTROLS",
+      body: "Use A / D or Left / Right Arrow keys to rotate the crank clockwise and counterclockwise."
+    },
+    {
+      title: "MOUSE CONTROLS",
+      body: "Click and drag around the central hub to rotate the crank manually with precision."
+    },
+    {
+      title: "MOMENTUM",
+      body: "Wind gusts boost momentum while lulls reduce it. Keep cranking so momentum never stays at zero or the machine will stall."
+    },
+    {
+      title: "BLUEPRINT TRACING",
+      body: "Guide the stylus along Target A and Target B until both reach the required completion percentage."
+    },
+    {
+      title: "HAZARDS",
+      body: "Avoid the red rotating mechanical gears. Contacting a hazard causes immediate mechanical collision failure."
+    },
+    {
+      title: "READY TO PLAY",
+      body: "You are ready to operate the Kinetic Pantograph. Click START GAME to begin!"
+    }
+  ];
+
+  const TUTORIAL_STORAGE_KEY = "kineticPantograph.tutorialCompleted";
 
   const TUTORIAL_STEPS = [
     "Welcome to Drafting Bay! Rotate the crank using A / D or Left / Right Arrow keys.",
@@ -219,6 +283,9 @@
     level2Unlocked: false,
     bestScores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
     levelTheme: "workshop",
+    tutorialCompleted: false,
+    guidedStep: 0,
+    pendingLevelAfterTutorial: 1,
     stageIndex: 0,
     stageFlashTimer: 0,
     pendingFinalVictory: false,
@@ -436,6 +503,76 @@
     } catch (e) {
       // Ignore storage errors in restricted environments.
     }
+  }
+
+  function loadTutorialPreference() {
+    try {
+      state.tutorialCompleted = window.localStorage.getItem(TUTORIAL_STORAGE_KEY) === "true";
+    } catch (e) {
+      state.tutorialCompleted = false;
+    }
+  }
+
+  function saveTutorialPreference(completed) {
+    state.tutorialCompleted = Boolean(completed);
+    try {
+      window.localStorage.setItem(
+        TUTORIAL_STORAGE_KEY,
+        state.tutorialCompleted ? "true" : "false"
+      );
+    } catch (e) {
+      // Ignore storage errors in restricted environments.
+    }
+  }
+
+  function updateRulesPanelLevelInfo() {
+    const info = LEVEL_INSTRUCTIONS[state.currentLevel] || LEVEL_INSTRUCTIONS[1];
+    if (rulesLevelTitle) {
+      rulesLevelTitle.textContent = info.title.toUpperCase();
+    }
+    if (rulesLevelObjective) {
+      rulesLevelObjective.textContent = info.objective;
+    }
+  }
+
+  function renderGuidedTutorialStep() {
+    const total = GUIDED_TUTORIAL_STEPS.length;
+    const step = GUIDED_TUTORIAL_STEPS[state.guidedStep] || GUIDED_TUTORIAL_STEPS[0];
+    if (guidedStepIndicator) {
+      guidedStepIndicator.textContent = "STEP " + (state.guidedStep + 1) + " / " + total;
+    }
+    if (guidedStepTitle) {
+      guidedStepTitle.textContent = step.title;
+    }
+    if (guidedStepBody) {
+      guidedStepBody.textContent = step.body;
+    }
+    if (guidedBackBtn) {
+      guidedBackBtn.disabled = state.guidedStep === 0;
+    }
+    if (guidedNextBtn) {
+      guidedNextBtn.hidden = state.guidedStep >= total - 1;
+    }
+    if (guidedStartBtn) {
+      guidedStartBtn.hidden = state.guidedStep < total - 1;
+    }
+  }
+
+  function openGuidedTutorial(targetLevel) {
+    state.pendingLevelAfterTutorial = targetLevel || 1;
+    state.guidedStep = 0;
+    renderGuidedTutorialStep();
+    showScreen("howToPlay");
+  }
+
+  function launchLevel(levelNumber) {
+    state.currentLevel = levelNumber;
+    if (!state.tutorialCompleted) {
+      openGuidedTutorial(levelNumber);
+      return;
+    }
+    resetGameplaySession();
+    showScreen("game");
   }
 
   function updateMenuUnlockUi() {
@@ -769,6 +906,7 @@
     if (hudLevelName) {
       hudLevelName.textContent = cfg.name;
     }
+    updateRulesPanelLevelInfo();
     updateTargetCoverage();
     updateMomentumHud();
     updateWindHud();
@@ -823,9 +961,7 @@
     if (buttons.play) {
       buttons.play.addEventListener("click", function () {
         playSound("click");
-        state.currentLevel = 1;
-        resetGameplaySession();
-        showScreen("game");
+        launchLevel(1);
       });
     }
     if (buttons.playLevel2) {
@@ -834,9 +970,7 @@
           return;
         }
         playSound("click");
-        state.currentLevel = 2;
-        resetGameplaySession();
-        showScreen("game");
+        launchLevel(2);
       });
     }
     if (buttons.playLevel3) {
@@ -845,9 +979,7 @@
           return;
         }
         playSound("click");
-        state.currentLevel = 3;
-        resetGameplaySession();
-        showScreen("game");
+        launchLevel(3);
       });
     }
     if (buttons.playLevel4) {
@@ -856,9 +988,7 @@
           return;
         }
         playSound("click");
-        state.currentLevel = 4;
-        resetGameplaySession();
-        showScreen("game");
+        launchLevel(4);
       });
     }
     if (buttons.playLevel5) {
@@ -867,24 +997,55 @@
           return;
         }
         playSound("click");
-        state.currentLevel = 5;
-        resetGameplaySession();
-        showScreen("game");
+        launchLevel(5);
       });
     }
     if (buttons.howToPlay) {
       buttons.howToPlay.addEventListener("click", function () {
-        showScreen("howToPlay");
+        playSound("click");
+        openGuidedTutorial(1);
       });
     }
     if (buttons.settings) {
       buttons.settings.addEventListener("click", function () {
+        playSound("click");
         showScreen("settings");
+      });
+    }
+    if (guidedBackBtn) {
+      guidedBackBtn.addEventListener("click", function () {
+        if (state.guidedStep > 0) {
+          playSound("click");
+          state.guidedStep -= 1;
+          renderGuidedTutorialStep();
+        }
+      });
+    }
+    if (guidedNextBtn) {
+      guidedNextBtn.addEventListener("click", function () {
+        if (state.guidedStep < GUIDED_TUTORIAL_STEPS.length - 1) {
+          playSound("click");
+          state.guidedStep += 1;
+          renderGuidedTutorialStep();
+        }
+      });
+    }
+    if (guidedStartBtn) {
+      guidedStartBtn.addEventListener("click", function () {
+        playSound("click");
+        saveTutorialPreference(true);
+        state.currentLevel = state.pendingLevelAfterTutorial || 1;
+        resetGameplaySession();
+        showScreen("game");
       });
     }
     if (buttons.howToPlayBack) {
       buttons.howToPlayBack.addEventListener("click", function () {
-        showScreen("menu");
+        playSound("click");
+        saveTutorialPreference(true);
+        state.currentLevel = state.pendingLevelAfterTutorial || 1;
+        resetGameplaySession();
+        showScreen("game");
       });
     }
     if (buttons.settingsBack) {
@@ -1170,6 +1331,7 @@
 
   function start() {
     loadProgress();
+    loadTutorialPreference();
     bindEvents();
     updateMenuUnlockUi();
     updateSoundToggleUi();

@@ -295,3 +295,14 @@
   - Configured responsive stacking below the Canvas on smaller screens (`max-width: 1280px`) without horizontal overflow.
   - Gated `#rulesPanel` visibility to `game` and `paused` states only, preserving all gameplay and tutorial behavior.
 
+## Phase 27: Five-Level Instructions & First-Time Tutorial
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `css/styles.css`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added level-specific title and objective (`#rulesLevelTitle`, `#rulesLevelObjective`) to `#rulesPanel` for all 5 levels while keeping common Controls and Basic Rules visible.
+  - Replaced `#howToPlayScreen` with a 7-step guided tutorial (`NEXT`, `BACK`, `SKIP`, `START GAME`) that automatically runs before a player's first gameplay session, persists completion/skip in `localStorage` (`kineticPantograph.tutorialCompleted`), and can be replayed from `HOW TO PLAY`.
+

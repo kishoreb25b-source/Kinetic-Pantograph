@@ -32,18 +32,19 @@
         </div>
       </section>
 
-      <section id="howToPlayScreen" class="overlay-screen" aria-label="How To Play" hidden>
+      <section id="howToPlayScreen" class="overlay-screen" aria-label="Guided Tutorial" hidden>
         <div class="panel info-panel">
-          <p class="eyebrow">OPERATOR MANUAL</p>
-          <h2 class="panel-title">HOW TO PLAY</h2>
+          <p id="guidedStepIndicator" class="eyebrow">STEP 1 / 7</p>
+          <h2 id="guidedStepTitle" class="panel-title">MEET THE MACHINE</h2>
           <div class="divider" aria-hidden="true"></div>
-          <ul class="instruction-list">
-            <li>Guide the kinetic pantograph arm along precision drafting paths.</li>
-            <li>Balance momentum and linkage tension to trace each blueprint.</li>
-            <li>Gameplay mechanics and controls will be introduced in upcoming phases.</li>
-          </ul>
+          <p id="guidedStepBody" class="tutorial-text"></p>
           <div class="panel-footer">
-            <button id="howToPlayBackBtn" class="mech-btn" type="button">BACK</button>
+            <div class="hud-actions">
+              <button id="guidedBackBtn" class="mech-btn" type="button">BACK</button>
+              <button id="guidedNextBtn" class="mech-btn mech-btn--primary" type="button">NEXT</button>
+              <button id="guidedStartBtn" class="mech-btn mech-btn--primary" type="button" hidden>START GAME</button>
+              <button id="howToPlayBackBtn" class="mech-btn" type="button">SKIP</button>
+            </div>
           </div>
         </div>
       </section>
@@ -184,6 +185,10 @@
       </div>
 
       <aside id="rulesPanel" class="rules-panel" aria-label="Controls and Rules" hidden>
+        <p class="eyebrow">LEVEL BRIEFING</p>
+        <h2 id="rulesLevelTitle" class="rules-heading">LEVEL 1 – DRAFTING BAY</h2>
+        <p id="rulesLevelObjective" class="rules-objective">Learn the controls and trace circular targets.</p>
+        <div class="divider" aria-hidden="true"></div>
         <p class="eyebrow">OPERATOR REFERENCE</p>
         <h2 class="rules-heading">CONTROLS</h2>
         <ul class="rules-controls">
