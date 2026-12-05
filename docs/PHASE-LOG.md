@@ -193,3 +193,14 @@
   - Positioned Level 2 targets farther apart (`cx ± 54`, radius `28`), with higher momentum decay (`24/s`) and longer wind lulls (`5.0s` lull / `2.8s` gust).
   - Updated `#hudLevelName` and `#tutorialBanner` to display Level 2's name and briefing while preserving Level 1 tutorial, pause, stall, and single-level restart.
 
+## Phase 18: Obstacles & Hazards
+- **Status:** Complete
+- **Files Modified:**
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added reusable `hazards` configuration to `LEVELS` in `js/main.js` (1 rotating warning gear in Level 1 at `(260, 230)`, 2 in Level 2 at `(250, 225)` and `(710, 225)`), positioned clear of the crank, hub, and target rings.
+  - Added `drawHazards` in `js/renderer.js` using red industrial warning-gear styling during gameplay and paused states.
+  - Froze hazard rotation while paused/stalled and reset hazard angles on level restart. No collision or damage logic added.
+

@@ -504,6 +504,30 @@
     ctx.fillText(subtitle, centerX, centerY + 26);
   }
 
+  function drawHazards(ctx, state) {
+    const hazards = state && state.hazards ? state.hazards : [];
+    for (let i = 0; i < hazards.length; i++) {
+      const h = hazards[i];
+      drawGear(
+        ctx,
+        h.x,
+        h.y,
+        h.radius,
+        h.radius * 0.76,
+        10,
+        h.angle,
+        "#e05a5a",
+        "rgba(68, 22, 26, 0.85)"
+      );
+      ctx.save();
+      ctx.fillStyle = "#e05a5a";
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function drawStallEffect(ctx, width, height, state) {
     if (!state || !state.isStalled) {
       return;
@@ -529,6 +553,7 @@
       drawWorkshopMarks(ctx, width, height);
       drawWindIndicators(ctx, width, height, state);
       drawBlueprintTargetAndTrace(ctx, width, height, state);
+      drawHazards(ctx, state);
       drawMechanicalOperator(ctx, width, height);
       drawCoupledGears(ctx, width, height, state);
       drawPantographLinkage(ctx, width, height, state);

@@ -81,7 +81,10 @@
       momentumDecay: MOMENTUM_DECAY_RATE,
       windGustDuration: WIND_GUST_DURATION,
       windLullDuration: WIND_LULL_DURATION,
-      windBoostRate: WIND_BOOST_RATE
+      windBoostRate: WIND_BOOST_RATE,
+      hazards: [
+        { x: 260, y: 230, radius: 22, speed: 1.4 }
+      ]
     },
     {
       id: 2,
@@ -92,7 +95,11 @@
       windGustDuration: 2.8,
       windLullDuration: 5.0,
       windBoostRate: 7,
-      intro: "Dual Target Challenge: Targets are farther apart and wind lulls last longer. Keep cranking!"
+      intro: "Dual Target Challenge: Targets are farther apart and wind lulls last longer. Keep cranking!",
+      hazards: [
+        { x: 250, y: 225, radius: 22, speed: 1.8 },
+        { x: 710, y: 225, radius: 22, speed: -1.8 }
+      ]
     }
   ];
 
@@ -117,6 +124,7 @@
     stylus: { x: 0, y: 0 },
     tracePoints: [],
     targets: [],
+    hazards: [],
     completion: 0,
     isBlueprintCompleted: false,
     tutorial: {
@@ -414,6 +422,20 @@
     updateTutorialBanner();
   }
 
+  function buildLevelHazards() {
+    const cfg = getLevelConfig();
+    const defs = cfg.hazards || [];
+    return defs.map(function (h) {
+      return {
+        x: h.x,
+        y: h.y,
+        radius: h.radius,
+        speed: h.speed,
+        angle: 0
+      };
+    });
+  }
+
   function resetGameplaySession() {
     const cfg = getLevelConfig();
     state.crankAngle = 0;
@@ -432,6 +454,7 @@
     state.stylus = computeStylusPosition(state.crankAngle);
     state.tracePoints = [{ x: state.stylus.x, y: state.stylus.y }];
     state.targets = buildDualTargets();
+    state.hazards = buildLevelHazards();
     state.completion = 0;
     state.isBlueprintCompleted = false;
     state.tutorial = {
@@ -446,6 +469,11 @@
       hudLevelName.textContent = cfg.name;
     }
     updateTargetCoverage();
+    for (let i = 0; i < state.hazards.length; i++) {
+      const h = state.hazards[i];
+      h.angle = (h.angle + h.speed * dt) % (Math.PI * 2);
+    }
+
     updateMomentumHud();
     updateWindHud();
     updateTutorialBanner();
@@ -653,6 +681,11 @@
       }
     } else {
       state.stallGraceTimer = 0;
+    }
+
+    for (let i = 0; i < state.hazards.length; i++) {
+      const h = state.hazards[i];
+      h.angle = (h.angle + h.speed * dt) % (Math.PI * 2);
     }
 
     updateMomentumHud();
