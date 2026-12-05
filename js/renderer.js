@@ -504,8 +504,21 @@
     ctx.fillText(subtitle, centerX, centerY + 26);
   }
 
+  function drawStallEffect(ctx, width, height, state) {
+    if (!state || !state.isStalled) {
+      return;
+    }
+    const flash = Math.max(0, 1 - (state.stallFlashTimer || 0) / 0.6);
+    const alpha = 0.14 + flash * 0.25;
+    ctx.save();
+    ctx.fillStyle = "rgba(210, 65, 65, " + alpha.toFixed(2) + ")";
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  }
+
   function renderFrame(ctx, width, height, state) {
-    const isGameplay = state && (state.screen === "game" || state.screen === "paused");
+    const isGameplay =
+      state && (state.screen === "game" || state.screen === "paused" || state.screen === "stalled");
 
     ctx.fillStyle = BG_COLOR;
     ctx.fillRect(0, 0, width, height);
@@ -520,6 +533,7 @@
       drawCoupledGears(ctx, width, height, state);
       drawPantographLinkage(ctx, width, height, state);
       drawCrank(ctx, width, height, state);
+      drawStallEffect(ctx, width, height, state);
     } else {
       drawGrid(ctx, width, height);
       drawFrame(ctx, width, height);

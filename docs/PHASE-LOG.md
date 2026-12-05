@@ -158,3 +158,15 @@
   - Integrated balanced wind boost during `gust` into the momentum system while preserving cranking control and `0–100` clamping.
   - Added `#hudWindPhase` and `#hudWindStrength` to the HUD, subtle `drawWindIndicators` streaks on the Canvas, pause freezing, and session reset.
 
+## Phase 15: Momentum Loss & Machine Stall
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added `isStalled`, `stallGraceTimer` (1.5s grace period at 0 momentum), and `stallFlashTimer` to `state` using delta time (`dt`).
+  - Added `#stallScreen` overlay displaying `MACHINE STALLED` with `RESTART` and `MENU` buttons, plus `drawStallEffect` flash vignette on the Canvas.
+  - Stopped crank-driven updates, tracing, and target completion while stalled, and ensured `RESTART` resets momentum, wind, gears, crank, trace, and both target rings.
+

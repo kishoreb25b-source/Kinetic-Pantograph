@@ -15,7 +15,8 @@
     menu: document.getElementById("menuScreen"),
     howToPlay: document.getElementById("howToPlayScreen"),
     settings: document.getElementById("settingsScreen"),
-    paused: document.getElementById("pauseScreen")
+    paused: document.getElementById("pauseScreen"),
+    stalled: document.getElementById("stallScreen")
   };
   const gameHud = document.getElementById("gameHud");
 
@@ -28,7 +29,9 @@
     pause: document.getElementById("pauseBtn"),
     gameBack: document.getElementById("gameBackBtn"),
     resume: document.getElementById("resumeBtn"),
-    pauseMenu: document.getElementById("pauseMenuBtn")
+    pauseMenu: document.getElementById("pauseMenuBtn"),
+    stallRestart: document.getElementById("stallRestartBtn"),
+    stallMenu: document.getElementById("stallMenuBtn")
   };
 
   const hudTargetAValue = document.getElementById("hudTargetAValue");
@@ -50,6 +53,7 @@
   const WIND_GUST_TARGET = 80;
   const WIND_LULL_TARGET = 15;
   const WIND_BOOST_RATE = 10;
+  const STALL_GRACE_DURATION = 1.5;
 
   const state = {
     screen: "menu",
@@ -57,7 +61,10 @@
     prevCrankAngle: 0,
     secondaryGearAngle: 0,
     crankSpeed: 2.4,
-    momentum: 0,
+    momentum: 35,
+    isStalled: false,
+    stallGraceTimer: 0,
+    stallFlashTimer: 0,
     wind: {
       phase: "lull",
       timer: 0,
@@ -97,7 +104,7 @@
     });
 
     if (gameHud) {
-      gameHud.hidden = target !== "game" && target !== "paused";
+      gameHud.hidden = target !== "game" && target !== "paused" && target !== "stalled";
     }
   }
 
@@ -273,7 +280,10 @@
     state.crankAngle = 0;
     state.prevCrankAngle = 0;
     state.secondaryGearAngle = 0;
-    state.momentum = 0;
+    state.momentum = 35;
+    state.isStalled = false;
+    state.stallGraceTimer = 0;
+    state.stallFlashTimer = 0;
     state.wind = {
       phase: "lull",
       timer: 0,
@@ -346,9 +356,20 @@
         showScreen("menu");
       });
     }
+    if (buttons.stallRestart) {
+      buttons.stallRestart.addEventListener("click", function () {
+        resetGameplaySession();
+        showScreen("game");
+      });
+    }
+    if (buttons.stallMenu) {
+      buttons.stallMenu.addEventListener("click", function () {
+        showScreen("menu");
+      });
+    }
 
     window.addEventListener("keydown", function (event) {
-      if (state.screen !== "game") {
+      if (state.screen !== "game" || state.isStalled) {
         return;
       }
       if (event.code === "ArrowRight" || event.code === "KeyD") {
@@ -373,7 +394,7 @@
     });
 
     canvas.addEventListener("mousedown", function (event) {
-      if (state.screen !== "game") {
+      if (state.screen !== "game" || state.isStalled) {
         return;
       }
       input.isDragging = true;
@@ -381,7 +402,7 @@
     });
 
     window.addEventListener("mousemove", function (event) {
-      if (!input.isDragging || state.screen !== "game") {
+      if (!input.isDragging || state.screen !== "game" || state.isStalled) {
         return;
       }
       updateCrankFromPointer(event);
@@ -393,7 +414,12 @@
   }
 
   function update(dt) {
-    if (state.screen !== "game") {
+    if (state.screen === "stalled") {
+      state.stallFlashTimer += dt;
+      return;
+    }
+
+    if (state.screen !== "game" || state.isStalled) {
       return;
     }
 
@@ -434,6 +460,18 @@
     } else {
       state.momentum = Math.max(0, Math.min(100, state.momentum - MOMENTUM_DECAY_RATE * dt + windBoost));
     }
+
+    if (state.momentum <= 0) {
+      state.stallGraceTimer += dt;
+      if (state.stallGraceTimer >= STALL_GRACE_DURATION) {
+        state.isStalled = true;
+        state.stallFlashTimer = 0;
+        showScreen("stalled");
+      }
+    } else {
+      state.stallGraceTimer = 0;
+    }
+
     updateMomentumHud();
     updateWindHud();
   }
