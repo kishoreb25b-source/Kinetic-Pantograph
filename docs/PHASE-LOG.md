@@ -249,3 +249,14 @@
   - Added `clearInputs()` and `lastTimestamp = null` reset on screen transitions to prevent held-input carry-over and delta-time spikes.
   - Enforced mutual exclusion between completion, stall, and collision states, and updated Level 2 victory title to `ALL LEVELS COMPLETE`.
 
+## Phase 23: Progression & Best Scores
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added `loadProgress()` and `saveProgress()` using `localStorage` (`kineticPantograph.progress`) with safe JSON parsing and fallback defaults.
+  - Persisted `level2Unlocked` and independent `bestScores` for Level 1 and Level 2, updating best scores only when exceeded.
+  - Added `#playLevel2Btn` to the main menu (hidden until Level 2 is unlocked) and `#levelCompleteBest` to `#levelCompleteScreen`.
+

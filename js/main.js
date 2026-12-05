@@ -24,6 +24,7 @@
 
   const buttons = {
     play: document.getElementById("playBtn"),
+    playLevel2: document.getElementById("playLevel2Btn"),
     howToPlay: document.getElementById("howToPlayBtn"),
     settings: document.getElementById("settingsBtn"),
     howToPlayBack: document.getElementById("howToPlayBackBtn"),
@@ -47,6 +48,7 @@
   const hudTargetAValue = document.getElementById("hudTargetAValue");
   const levelCompleteTitle = document.getElementById("levelCompleteTitle");
   const levelCompleteStats = document.getElementById("levelCompleteStats");
+  const levelCompleteBest = document.getElementById("levelCompleteBest");
   const hudTargetBValue = document.getElementById("hudTargetBValue");
   const hudCompletionValue = document.getElementById("hudCompletionValue");
   const hudMomentumFill = document.getElementById("hudMomentumFill");
@@ -82,6 +84,7 @@
   const STYLUS_RADIUS = 6.5;
   const POINTS_PER_SAMPLE = 25;
   const COMPLETION_BONUS = 500;
+  const PROGRESS_STORAGE_KEY = "kineticPantograph.progress";
 
   const LEVELS = [
     {
@@ -118,6 +121,7 @@
     screen: "menu",
     currentLevel: 1,
     level2Unlocked: false,
+    bestScores: { 1: 0, 2: 0 },
     crankAngle: 0,
     prevCrankAngle: 0,
     secondaryGearAngle: 0,
@@ -268,6 +272,48 @@
     ];
   }
 
+  function loadProgress() {
+    try {
+      const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+      if (!raw) {
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        state.level2Unlocked = Boolean(parsed.level2Unlocked);
+        if (parsed.bestScores && typeof parsed.bestScores === "object") {
+          const b1 = Number(parsed.bestScores[1]);
+          const b2 = Number(parsed.bestScores[2]);
+          state.bestScores[1] = Number.isFinite(b1) && b1 > 0 ? Math.floor(b1) : 0;
+          state.bestScores[2] = Number.isFinite(b2) && b2 > 0 ? Math.floor(b2) : 0;
+        }
+      }
+    } catch (e) {
+      state.level2Unlocked = false;
+      state.bestScores = { 1: 0, 2: 0 };
+    }
+  }
+
+  function saveProgress() {
+    try {
+      window.localStorage.setItem(
+        PROGRESS_STORAGE_KEY,
+        JSON.stringify({
+          level2Unlocked: state.level2Unlocked,
+          bestScores: state.bestScores
+        })
+      );
+    } catch (e) {
+      // Ignore storage errors in restricted environments.
+    }
+  }
+
+  function updateMenuUnlockUi() {
+    if (buttons.playLevel2) {
+      buttons.playLevel2.hidden = !state.level2Unlocked;
+    }
+  }
+
   function playSound(effect) {
     if (window.Sound) {
       window.Sound.play(effect);
@@ -369,6 +415,12 @@
       if (state.currentLevel === 1) {
         state.level2Unlocked = true;
       }
+      const lvlKey = state.currentLevel;
+      if (state.score > (state.bestScores[lvlKey] || 0)) {
+        state.bestScores[lvlKey] = state.score;
+      }
+      saveProgress();
+      updateMenuUnlockUi();
       if (buttons.nextLevel) {
         buttons.nextLevel.hidden = !(state.currentLevel === 1 && state.level2Unlocked);
       }
@@ -379,6 +431,10 @@
       if (levelCompleteStats) {
         levelCompleteStats.textContent =
           "SCORE: " + state.score + "  //  TIME: " + formatTimeMMSS(state.elapsedTime);
+      }
+      if (levelCompleteBest) {
+        levelCompleteBest.textContent =
+          "BEST SCORE (LVL " + lvlKey + "): " + (state.bestScores[lvlKey] || 0);
       }
       showScreen("levelComplete");
     }
@@ -593,7 +649,19 @@
   function bindEvents() {
     if (buttons.play) {
       buttons.play.addEventListener("click", function () {
+        playSound("click");
         state.currentLevel = 1;
+        resetGameplaySession();
+        showScreen("game");
+      });
+    }
+    if (buttons.playLevel2) {
+      buttons.playLevel2.addEventListener("click", function () {
+        if (!state.level2Unlocked) {
+          return;
+        }
+        playSound("click");
+        state.currentLevel = 2;
         resetGameplaySession();
         showScreen("game");
       });
@@ -863,7 +931,9 @@
   }
 
   function start() {
+    loadProgress();
     bindEvents();
+    updateMenuUnlockUi();
     updateSoundToggleUi();
     showScreen("menu");
     lastTimestamp = null;
