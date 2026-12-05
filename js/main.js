@@ -45,6 +45,7 @@
   const hudTimer = document.getElementById("hudTimer");
   const hudScoreValue = document.getElementById("hudScoreValue");
   const hudTargetAValue = document.getElementById("hudTargetAValue");
+  const levelCompleteTitle = document.getElementById("levelCompleteTitle");
   const levelCompleteStats = document.getElementById("levelCompleteStats");
   const hudTargetBValue = document.getElementById("hudTargetBValue");
   const hudCompletionValue = document.getElementById("hudCompletionValue");
@@ -159,13 +160,19 @@
   let animationFrameId = null;
   let lastTimestamp = null;
 
+  function clearInputs() {
+    input.rotateCW = false;
+    input.rotateCCW = false;
+    input.isDragging = false;
+  }
+
   function showScreen(target) {
     state.screen = target;
 
     if (target !== "game") {
-      input.rotateCW = false;
-      input.rotateCCW = false;
-      input.isDragging = false;
+      clearInputs();
+    } else {
+      lastTimestamp = null;
     }
 
     Object.keys(screens).forEach(function (key) {
@@ -364,6 +371,10 @@
       }
       if (buttons.nextLevel) {
         buttons.nextLevel.hidden = !(state.currentLevel === 1 && state.level2Unlocked);
+      }
+      if (levelCompleteTitle) {
+        levelCompleteTitle.textContent =
+          state.currentLevel === 2 ? "ALL LEVELS COMPLETE" : "LEVEL COMPLETE";
       }
       if (levelCompleteStats) {
         levelCompleteStats.textContent =
@@ -609,16 +620,30 @@
     }
     if (buttons.pause) {
       buttons.pause.addEventListener("click", function () {
+        if (
+          state.screen !== "game" ||
+          state.isStalled ||
+          state.isCollided ||
+          state.isBlueprintCompleted
+        ) {
+          return;
+        }
+        playSound("click");
         showScreen("paused");
       });
     }
     if (buttons.gameBack) {
       buttons.gameBack.addEventListener("click", function () {
+        playSound("click");
         showScreen("menu");
       });
     }
     if (buttons.resume) {
       buttons.resume.addEventListener("click", function () {
+        if (state.screen !== "paused") {
+          return;
+        }
+        playSound("click");
         showScreen("game");
       });
     }
@@ -794,9 +819,15 @@
 
     if (state.momentum <= 0) {
       state.stallGraceTimer += dt;
-      if (state.stallGraceTimer >= STALL_GRACE_DURATION) {
+      if (
+        state.stallGraceTimer >= STALL_GRACE_DURATION &&
+        !state.isStalled &&
+        !state.isCollided &&
+        !state.isBlueprintCompleted
+      ) {
         state.isStalled = true;
         state.stallFlashTimer = 0;
+        clearInputs();
         playSound("stall");
         showScreen("stalled");
       }

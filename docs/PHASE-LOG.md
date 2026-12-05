@@ -239,3 +239,13 @@
   - Added synthesized sound effects for UI clicks, throttled crank rotation, target completion, level completion, machine stall, and mechanical collision.
   - Added `#soundToggleBtn` (`ON` / `OFF`) to `#settingsScreen`.
 
+## Phase 22: Win, Lose & Restart Polish
+- **Status:** Complete
+- **Files Modified:**
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Guarded `pause` and `resume` buttons so pause/resume only occur during active gameplay/paused states.
+  - Added `clearInputs()` and `lastTimestamp = null` reset on screen transitions to prevent held-input carry-over and delta-time spikes.
+  - Enforced mutual exclusion between completion, stall, and collision states, and updated Level 2 victory title to `ALL LEVELS COMPLETE`.
+
