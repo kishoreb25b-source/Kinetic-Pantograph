@@ -253,6 +253,37 @@ body {
   gap: 8px;
 }
 
+.tutorial-banner {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 14px;
+  background: rgba(15, 20, 27, 0.92);
+  border: 1px solid #3a495c;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.tutorial-banner[hidden] {
+  display: none;
+}
+
+.tutorial-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tutorial-text {
+  font-size: 13px;
+  color: #e6edf5;
+  line-height: 1.35;
+}
+
 @media (max-width: 600px) {
   .panel {
     padding: 20px;

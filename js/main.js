@@ -41,6 +41,18 @@
   const hudMomentumValue = document.getElementById("hudMomentumValue");
   const hudWindPhase = document.getElementById("hudWindPhase");
   const hudWindStrength = document.getElementById("hudWindStrength");
+  const tutorialBanner = document.getElementById("tutorialBanner");
+  const tutorialStepIndicator = document.getElementById("tutorialStepIndicator");
+  const tutorialText = document.getElementById("tutorialText");
+  const tutorialSkipBtn = document.getElementById("tutorialSkipBtn");
+
+  const TUTORIAL_STEPS = [
+    "Welcome to Drafting Bay! Rotate the crank using A / D or Left / Right Arrow keys.",
+    "You can also drag with the mouse around the central hub to rotate the crank.",
+    "Watch the WIND indicator—keep cranking during lulls to maintain momentum.",
+    "Trace Target A (blue) and Target B (violet) with the pantograph stylus.",
+    "Complete both targets before momentum hits zero and the machine stalls!"
+  ];
 
   const TARGET_SAMPLE_COUNT = 24;
   const TARGET_TOLERANCE_SQ = 18 * 18;
@@ -75,7 +87,15 @@
     tracePoints: [],
     targets: [],
     completion: 0,
-    isBlueprintCompleted: false
+    isBlueprintCompleted: false,
+    tutorial: {
+      active: true,
+      dismissed: false,
+      step: 0,
+      usedKeyboard: false,
+      usedMouse: false,
+      initialWindPhase: "lull"
+    }
   };
 
   const input = {
@@ -106,6 +126,7 @@
     if (gameHud) {
       gameHud.hidden = target !== "game" && target !== "paused" && target !== "stalled";
     }
+    updateTutorialBanner();
   }
 
   function getCanvasCoords(event) {
@@ -276,6 +297,59 @@
     }
   }
 
+  function updateTutorialBanner() {
+    if (!tutorialBanner) {
+      return;
+    }
+    const visible =
+      state.screen === "game" &&
+      state.tutorial.active &&
+      !state.tutorial.dismissed &&
+      state.tutorial.step < TUTORIAL_STEPS.length;
+
+    tutorialBanner.hidden = !visible;
+    if (!visible) {
+      return;
+    }
+
+    if (tutorialStepIndicator) {
+      tutorialStepIndicator.textContent =
+        "STEP " + (state.tutorial.step + 1) + " / " + TUTORIAL_STEPS.length;
+    }
+    if (tutorialText) {
+      tutorialText.textContent = TUTORIAL_STEPS[state.tutorial.step];
+    }
+  }
+
+  function updateTutorialProgress() {
+    const tut = state.tutorial;
+    if (!tut.active || tut.dismissed || state.screen !== "game") {
+      return;
+    }
+
+    if (tut.step === 0 && tut.usedKeyboard) {
+      tut.step = 1;
+    } else if (tut.step === 1 && tut.usedMouse) {
+      tut.step = 2;
+    } else if (
+      tut.step === 2 &&
+      (state.wind.phase !== tut.initialWindPhase || state.momentum >= 55)
+    ) {
+      tut.step = 3;
+    } else if (
+      tut.step === 3 &&
+      state.targets.some(function (t) {
+        return t.completed;
+      })
+    ) {
+      tut.step = 4;
+    } else if (tut.step === 4 && state.isBlueprintCompleted) {
+      tut.active = false;
+    }
+
+    updateTutorialBanner();
+  }
+
   function resetGameplaySession() {
     state.crankAngle = 0;
     state.prevCrankAngle = 0;
@@ -295,9 +369,18 @@
     state.targets = buildDualTargets();
     state.completion = 0;
     state.isBlueprintCompleted = false;
+    state.tutorial = {
+      active: true,
+      dismissed: false,
+      step: 0,
+      usedKeyboard: false,
+      usedMouse: false,
+      initialWindPhase: "lull"
+    };
     updateTargetCoverage();
     updateMomentumHud();
     updateWindHud();
+    updateTutorialBanner();
   }
 
   function updateCrankFromPointer(event) {
@@ -367,6 +450,12 @@
         showScreen("menu");
       });
     }
+    if (tutorialSkipBtn) {
+      tutorialSkipBtn.addEventListener("click", function () {
+        state.tutorial.dismissed = true;
+        updateTutorialBanner();
+      });
+    }
 
     window.addEventListener("keydown", function (event) {
       if (state.screen !== "game" || state.isStalled) {
@@ -374,8 +463,10 @@
       }
       if (event.code === "ArrowRight" || event.code === "KeyD") {
         input.rotateCW = true;
+        state.tutorial.usedKeyboard = true;
       } else if (event.code === "ArrowLeft" || event.code === "KeyA") {
         input.rotateCCW = true;
+        state.tutorial.usedKeyboard = true;
       }
     });
 
@@ -398,6 +489,7 @@
         return;
       }
       input.isDragging = true;
+      state.tutorial.usedMouse = true;
       updateCrankFromPointer(event);
     });
 
@@ -474,6 +566,7 @@
 
     updateMomentumHud();
     updateWindHud();
+    updateTutorialProgress();
   }
 
   function loop(timestamp) {

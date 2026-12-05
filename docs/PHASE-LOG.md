@@ -170,3 +170,15 @@
   - Added `#stallScreen` overlay displaying `MACHINE STALLED` with `RESTART` and `MENU` buttons, plus `drawStallEffect` flash vignette on the Canvas.
   - Stopped crank-driven updates, tracing, and target completion while stalled, and ensured `RESTART` resets momentum, wind, gears, crank, trace, and both target rings.
 
+## Phase 16: Level 1 Tutorial
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `css/styles.css`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added a 5-step interactive tutorial banner (`#tutorialBanner`) for Level 1 (`DRAFTING BAY`) with a step progress indicator (`STEP 1 / 5`) and a `SKIP` button.
+  - Guided the player through keyboard cranking, mouse dragging, wind/momentum management, dual-target tracing, and completing both targets before stalling.
+  - Preserved pause, restart, stall, and menu navigation.
+
