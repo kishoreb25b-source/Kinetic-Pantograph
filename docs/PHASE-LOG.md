@@ -216,3 +216,14 @@
   - Added `#collisionScreen` (`MECHANICAL COLLISION`) with `RETRY` (resets current level only, preserving `level2Unlocked`) and `MENU` buttons.
   - Froze crank input, hazard animation, wind, momentum, and tracing on collision, preventing `#stallScreen` from appearing simultaneously.
 
+## Phase 20: Score, Timer & HUD
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added delta-time `elapsedTime` (`MM:SS` format in `#hudTimer`) that starts on level begin, freezes when paused/stalled/collided, stops on completion, and resets on level restart or Level 1 -> Level 2 transition.
+  - Added `score` (`25` points per newly covered target sample + `500` completion bonus, displayed in `#hudScoreValue`), preventing duplicate progress awards and never awarding completion bonuses on failure states.
+  - Displayed final score and elapsed time on `#levelCompleteScreen` (`#levelCompleteStats`).
+

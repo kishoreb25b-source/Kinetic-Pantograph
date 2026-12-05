@@ -42,7 +42,10 @@
   };
 
   const hudLevelName = document.getElementById("hudLevelName");
+  const hudTimer = document.getElementById("hudTimer");
+  const hudScoreValue = document.getElementById("hudScoreValue");
   const hudTargetAValue = document.getElementById("hudTargetAValue");
+  const levelCompleteStats = document.getElementById("levelCompleteStats");
   const hudTargetBValue = document.getElementById("hudTargetBValue");
   const hudCompletionValue = document.getElementById("hudCompletionValue");
   const hudMomentumFill = document.getElementById("hudMomentumFill");
@@ -75,6 +78,8 @@
   const WIND_BOOST_RATE = 10;
   const STALL_GRACE_DURATION = 1.5;
   const STYLUS_RADIUS = 6.5;
+  const POINTS_PER_SAMPLE = 25;
+  const COMPLETION_BONUS = 500;
 
   const LEVELS = [
     {
@@ -130,6 +135,8 @@
     tracePoints: [],
     targets: [],
     hazards: [],
+    elapsedTime: 0,
+    score: 0,
     completion: 0,
     isBlueprintCompleted: false,
     tutorial: {
@@ -253,6 +260,25 @@
     ];
   }
 
+  function formatTimeMMSS(totalSeconds) {
+    const whole = Math.max(0, Math.floor(totalSeconds));
+    const mins = Math.floor(whole / 60);
+    const secs = whole % 60;
+    return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+  }
+
+  function updateTimerHud() {
+    if (hudTimer) {
+      hudTimer.textContent = formatTimeMMSS(state.elapsedTime);
+    }
+  }
+
+  function updateScoreHud() {
+    if (hudScoreValue) {
+      hudScoreValue.textContent = String(state.score);
+    }
+  }
+
   function updateCompletionHud() {
     const targetA = state.targets[0];
     const targetB = state.targets[1];
@@ -287,6 +313,7 @@
           const dy = sy - target.samples[i].y;
           if (dx * dx + dy * dy <= TARGET_TOLERANCE_SQ) {
             target.covered[i] = true;
+            state.score += POINTS_PER_SAMPLE;
           }
         }
         if (target.covered[i]) {
@@ -309,13 +336,20 @@
     const wasCompleted = state.isBlueprintCompleted;
     state.isBlueprintCompleted = allCompleted;
     updateCompletionHud();
+    updateScoreHud();
 
-    if (allCompleted && !wasCompleted) {
+    if (allCompleted && !wasCompleted && !state.isStalled && !state.isCollided) {
+      state.score += COMPLETION_BONUS;
+      updateScoreHud();
       if (state.currentLevel === 1) {
         state.level2Unlocked = true;
       }
       if (buttons.nextLevel) {
         buttons.nextLevel.hidden = !(state.currentLevel === 1 && state.level2Unlocked);
+      }
+      if (levelCompleteStats) {
+        levelCompleteStats.textContent =
+          "SCORE: " + state.score + "  //  TIME: " + formatTimeMMSS(state.elapsedTime);
       }
       showScreen("levelComplete");
     }
@@ -462,6 +496,8 @@
     state.tracePoints = [{ x: state.stylus.x, y: state.stylus.y }];
     state.targets = buildDualTargets();
     state.hazards = buildLevelHazards();
+    state.elapsedTime = 0;
+    state.score = 0;
     state.completion = 0;
     state.isBlueprintCompleted = false;
     state.tutorial = {
@@ -476,17 +512,10 @@
       hudLevelName.textContent = cfg.name;
     }
     updateTargetCoverage();
-    for (let i = 0; i < state.hazards.length; i++) {
-      const h = state.hazards[i];
-      h.angle = (h.angle + h.speed * dt) % (Math.PI * 2);
-    }
-
-    if (checkHazardCollision()) {
-      return;
-    }
-
     updateMomentumHud();
     updateWindHud();
+    updateTimerHud();
+    updateScoreHud();
     updateTutorialBanner();
   }
 
@@ -684,6 +713,11 @@
 
     if (state.screen !== "game" || state.isStalled || state.isCollided) {
       return;
+    }
+
+    if (!state.isBlueprintCompleted) {
+      state.elapsedTime += dt;
+      updateTimerHud();
     }
 
     if (!input.isDragging) {

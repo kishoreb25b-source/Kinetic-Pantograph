@@ -75,7 +75,11 @@
           </div>
           <div class="hud-item">
             <span class="hud-label">TIME</span>
-            <span id="hudTimer" class="hud-value hud-mono">00:00.0</span>
+            <span id="hudTimer" class="hud-value hud-mono">00:00</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">SCORE</span>
+            <span id="hudScoreValue" class="hud-value hud-mono">0</span>
           </div>
           <div class="hud-item">
             <span class="hud-label">TARGET A</span>
@@ -137,11 +141,14 @@
           <p id="levelCompleteEyebrow" class="eyebrow">BLUEPRINT VERIFIED</p>
           <h2 id="levelCompleteTitle" class="panel-title">LEVEL COMPLETE</h2>
           <div class="divider" aria-hidden="true"></div>
-          <nav class="menu-actions" aria-label="Level Complete Navigation">
-            <button id="nextLevelBtn" class="mech-btn mech-btn--primary" type="button">NEXT LEVEL</button>
-            <button id="levelReplayBtn" class="mech-btn" type="button">REPLAY</button>
-            <button id="levelMenuBtn" class="mech-btn" type="button">MENU</button>
-          </nav>
+          <p id="levelCompleteStats" class="tutorial-text">SCORE: 0  //  TIME: 00:00</p>
+          <div class="panel-footer">
+            <nav class="menu-actions" aria-label="Level Complete Navigation">
+              <button id="nextLevelBtn" class="mech-btn mech-btn--primary" type="button">NEXT LEVEL</button>
+              <button id="levelReplayBtn" class="mech-btn" type="button">REPLAY</button>
+              <button id="levelMenuBtn" class="mech-btn" type="button">MENU</button>
+            </nav>
+          </div>
         </div>
       </section>
 
