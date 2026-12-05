@@ -260,3 +260,15 @@
   - Persisted `level2Unlocked` and independent `bestScores` for Level 1 and Level 2, updating best scores only when exceeded.
   - Added `#playLevel2Btn` to the main menu (hidden until Level 2 is unlocked) and `#levelCompleteBest` to `#levelCompleteScreen`.
 
+## Phase 24: Level 3 and Level 4 Expansion
+- **Status:** Complete
+- **Files Modified:**
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added Level 3 (`03 // FURNACE CORE`) with a molten furnace atmosphere, zigzag blueprint targets, and gradual heat-pressure momentum decay.
+  - Added Level 4 (`04 // STORM CIRCUIT`) with an electric storm atmosphere, moving targets, stronger gusts/longer lulls, and patrolling hazards.
+  - Extended `unlockedLevel` (1–4) and independent `bestScores` (1–4) persistence in `localStorage` with backward compatibility for `level2Unlocked`.
+

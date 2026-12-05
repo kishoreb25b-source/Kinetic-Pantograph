@@ -84,13 +84,22 @@
     drawGear(ctx, cx, cy, outerRadius, innerRadius, teeth, 0);
   }
 
-  function drawWorkshopBackground(ctx, width, height) {
+  function drawWorkshopBackground(ctx, width, height, state) {
     const floorY = Math.round(height * 0.82);
+    const theme = state && state.levelTheme ? state.levelTheme : "workshop";
 
     // Workshop wall & floor
     const wallGrad = ctx.createLinearGradient(0, 0, 0, floorY);
-    wallGrad.addColorStop(0, "#10161d");
-    wallGrad.addColorStop(1, "#161f29");
+    if (theme === "furnace") {
+      wallGrad.addColorStop(0, "#1c110d");
+      wallGrad.addColorStop(1, "#2a1711");
+    } else if (theme === "storm") {
+      wallGrad.addColorStop(0, "#0b111c");
+      wallGrad.addColorStop(1, "#121f33");
+    } else {
+      wallGrad.addColorStop(0, "#10161d");
+      wallGrad.addColorStop(1, "#161f29");
+    }
     ctx.fillStyle = wallGrad;
     ctx.fillRect(0, 0, width, floorY);
 
@@ -168,7 +177,14 @@
       height * 0.48,
       width * 0.62
     );
-    lightGrad.addColorStop(0, "rgba(126, 168, 212, 0.09)");
+    lightGrad.addColorStop(
+      0,
+      theme === "furnace"
+        ? "rgba(240, 120, 48, 0.14)"
+        : theme === "storm"
+          ? "rgba(80, 165, 255, 0.14)"
+          : "rgba(126, 168, 212, 0.09)"
+    );
     lightGrad.addColorStop(1, "rgba(0, 0, 0, 0.28)");
     ctx.fillStyle = lightGrad;
     ctx.fillRect(0, 0, width, height);
@@ -304,7 +320,15 @@
       ctx.lineWidth = target.completed ? 2.5 : 2;
       ctx.setLineDash(target.completed ? [] : [6, 5]);
       ctx.beginPath();
-      ctx.arc(target.cx, target.cy, target.radius, 0, Math.PI * 2);
+      if (target.shape === "zigzag" && target.samples && target.samples.length > 0) {
+        ctx.moveTo(target.samples[0].x, target.samples[0].y);
+        for (let s = 1; s < target.samples.length; s++) {
+          ctx.lineTo(target.samples[s].x, target.samples[s].y);
+        }
+        ctx.closePath();
+      } else {
+        ctx.arc(target.cx, target.cy, target.radius, 0, Math.PI * 2);
+      }
       ctx.stroke();
 
       ctx.fillStyle = target.completed ? "#7ef0b2" : baseColor;
@@ -553,7 +577,7 @@
     ctx.fillRect(0, 0, width, height);
 
     if (isGameplay) {
-      drawWorkshopBackground(ctx, width, height);
+      drawWorkshopBackground(ctx, width, height, state);
       drawFrame(ctx, width, height);
       drawWorkshopMarks(ctx, width, height);
       drawWindIndicators(ctx, width, height, state);

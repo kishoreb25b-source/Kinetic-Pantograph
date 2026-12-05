@@ -25,6 +25,8 @@
   const buttons = {
     play: document.getElementById("playBtn"),
     playLevel2: document.getElementById("playLevel2Btn"),
+    playLevel3: document.getElementById("playLevel3Btn"),
+    playLevel4: document.getElementById("playLevel4Btn"),
     howToPlay: document.getElementById("howToPlayBtn"),
     settings: document.getElementById("settingsBtn"),
     howToPlayBack: document.getElementById("howToPlayBackBtn"),
@@ -90,6 +92,8 @@
     {
       id: 1,
       name: "01 // DRAFTING BAY",
+      theme: "workshop",
+      targetShape: "ring",
       targetOffsetX: 42,
       targetRadius: 34,
       momentumDecay: MOMENTUM_DECAY_RATE,
@@ -103,6 +107,8 @@
     {
       id: 2,
       name: "02 // DUAL TARGET CHALLENGE",
+      theme: "workshop",
+      targetShape: "ring",
       targetOffsetX: 54,
       targetRadius: 28,
       momentumDecay: 24,
@@ -114,14 +120,52 @@
         { x: 250, y: 225, radius: 22, speed: 1.8 },
         { x: 710, y: 225, radius: 22, speed: -1.8 }
       ]
+    },
+    {
+      id: 3,
+      name: "03 // FURNACE CORE",
+      theme: "furnace",
+      targetShape: "zigzag",
+      targetOffsetX: 52,
+      targetRadius: 26,
+      momentumDecay: 25,
+      heatPressureRate: 0.35,
+      windGustDuration: 2.6,
+      windLullDuration: 4.8,
+      windBoostRate: 7,
+      intro: "Furnace Core: Zigzag blueprint paths and rising heat pressure. Keep cranking!",
+      hazards: [
+        { x: 245, y: 215, radius: 22, speed: 2.1 },
+        { x: 715, y: 215, radius: 22, speed: -2.1 }
+      ]
+    },
+    {
+      id: 4,
+      name: "04 // STORM CIRCUIT",
+      theme: "storm",
+      targetShape: "ring",
+      targetOffsetX: 50,
+      targetRadius: 26,
+      movingTargets: true,
+      momentumDecay: 27,
+      windGustDuration: 3.2,
+      windLullDuration: 5.4,
+      windBoostRate: 14,
+      intro: "Storm Circuit: Moving targets, surging storm gusts, and patrolling hazards!",
+      hazards: [
+        { x: 250, y: 225, radius: 22, speed: 2.2, moveAmpX: 28, moveSpeed: 1.4 },
+        { x: 710, y: 225, radius: 22, speed: -2.2, moveAmpX: 28, moveSpeed: -1.4 }
+      ]
     }
   ];
 
   const state = {
     screen: "menu",
     currentLevel: 1,
+    unlockedLevel: 1,
     level2Unlocked: false,
-    bestScores: { 1: 0, 2: 0 },
+    bestScores: { 1: 0, 2: 0, 3: 0, 4: 0 },
+    levelTheme: "workshop",
     crankAngle: 0,
     prevCrankAngle: 0,
     secondaryGearAngle: 0,
@@ -225,13 +269,14 @@
     };
   }
 
-  function buildRingSamples(ringCx, ringCy, radius) {
+  function buildTargetSamples(ringCx, ringCy, radius, shape) {
     const samples = [];
     for (let i = 0; i < TARGET_SAMPLE_COUNT; i++) {
       const a = (i / TARGET_SAMPLE_COUNT) * Math.PI * 2;
+      const rMod = shape === "zigzag" ? radius * (i % 2 === 0 ? 1.15 : 0.78) : radius;
       samples.push({
-        x: ringCx + Math.cos(a) * radius,
-        y: ringCy + Math.sin(a) * radius
+        x: ringCx + Math.cos(a) * rMod,
+        y: ringCy + Math.sin(a) * rMod
       });
     }
     return samples;
@@ -247,24 +292,29 @@
     const cy = Math.round(canvas.height * 0.55) + 96;
     const radius = cfg.targetRadius;
     const offsetX = cfg.targetOffsetX;
+    const shape = cfg.targetShape || "ring";
 
     return [
       {
         id: "A",
+        shape: shape,
         cx: cx - offsetX,
         cy: cy,
+        baseCy: cy,
         radius: radius,
-        samples: buildRingSamples(cx - offsetX, cy, radius),
+        samples: buildTargetSamples(cx - offsetX, cy, radius, shape),
         covered: new Array(TARGET_SAMPLE_COUNT).fill(false),
         completion: 0,
         completed: false
       },
       {
         id: "B",
+        shape: shape,
         cx: cx + offsetX,
         cy: cy,
+        baseCy: cy,
         radius: radius,
-        samples: buildRingSamples(cx + offsetX, cy, radius),
+        samples: buildTargetSamples(cx + offsetX, cy, radius, shape),
         covered: new Array(TARGET_SAMPLE_COUNT).fill(false),
         completion: 0,
         completed: false
@@ -280,17 +330,24 @@
       }
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object") {
-        state.level2Unlocked = Boolean(parsed.level2Unlocked);
+        const unlocked = Number(parsed.unlockedLevel);
+        if (Number.isFinite(unlocked) && unlocked >= 1) {
+          state.unlockedLevel = Math.min(4, Math.floor(unlocked));
+        } else if (parsed.level2Unlocked) {
+          state.unlockedLevel = 2;
+        }
+        state.level2Unlocked = state.unlockedLevel >= 2;
         if (parsed.bestScores && typeof parsed.bestScores === "object") {
-          const b1 = Number(parsed.bestScores[1]);
-          const b2 = Number(parsed.bestScores[2]);
-          state.bestScores[1] = Number.isFinite(b1) && b1 > 0 ? Math.floor(b1) : 0;
-          state.bestScores[2] = Number.isFinite(b2) && b2 > 0 ? Math.floor(b2) : 0;
+          for (let lvl = 1; lvl <= 4; lvl++) {
+            const val = Number(parsed.bestScores[lvl]);
+            state.bestScores[lvl] = Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+          }
         }
       }
     } catch (e) {
+      state.unlockedLevel = 1;
       state.level2Unlocked = false;
-      state.bestScores = { 1: 0, 2: 0 };
+      state.bestScores = { 1: 0, 2: 0, 3: 0, 4: 0 };
     }
   }
 
@@ -299,7 +356,8 @@
       window.localStorage.setItem(
         PROGRESS_STORAGE_KEY,
         JSON.stringify({
-          level2Unlocked: state.level2Unlocked,
+          unlockedLevel: state.unlockedLevel,
+          level2Unlocked: state.unlockedLevel >= 2,
           bestScores: state.bestScores
         })
       );
@@ -310,7 +368,13 @@
 
   function updateMenuUnlockUi() {
     if (buttons.playLevel2) {
-      buttons.playLevel2.hidden = !state.level2Unlocked;
+      buttons.playLevel2.hidden = state.unlockedLevel < 2;
+    }
+    if (buttons.playLevel3) {
+      buttons.playLevel3.hidden = state.unlockedLevel < 3;
+    }
+    if (buttons.playLevel4) {
+      buttons.playLevel4.hidden = state.unlockedLevel < 4;
     }
   }
 
@@ -412,9 +476,10 @@
       state.score += COMPLETION_BONUS;
       updateScoreHud();
       playSound("levelComplete");
-      if (state.currentLevel === 1) {
-        state.level2Unlocked = true;
+      if (state.currentLevel < 4 && state.unlockedLevel < state.currentLevel + 1) {
+        state.unlockedLevel = state.currentLevel + 1;
       }
+      state.level2Unlocked = state.unlockedLevel >= 2;
       const lvlKey = state.currentLevel;
       if (state.score > (state.bestScores[lvlKey] || 0)) {
         state.bestScores[lvlKey] = state.score;
@@ -422,11 +487,11 @@
       saveProgress();
       updateMenuUnlockUi();
       if (buttons.nextLevel) {
-        buttons.nextLevel.hidden = !(state.currentLevel === 1 && state.level2Unlocked);
+        buttons.nextLevel.hidden = !(state.currentLevel < 4 && state.unlockedLevel >= state.currentLevel + 1);
       }
       if (levelCompleteTitle) {
         levelCompleteTitle.textContent =
-          state.currentLevel === 2 ? "ALL LEVELS COMPLETE" : "LEVEL COMPLETE";
+          state.currentLevel === 4 ? "ALL LEVELS COMPLETE" : "LEVEL COMPLETE";
       }
       if (levelCompleteStats) {
         levelCompleteStats.textContent =
@@ -487,21 +552,21 @@
       return;
     }
     const cfg = getLevelConfig();
-    const isLevel2 = state.currentLevel === 2;
+    const hasIntro = state.currentLevel >= 2 && Boolean(cfg.intro);
     const visible =
       state.screen === "game" &&
       state.tutorial.active &&
       !state.tutorial.dismissed &&
-      (isLevel2 || state.tutorial.step < TUTORIAL_STEPS.length);
+      (hasIntro || state.tutorial.step < TUTORIAL_STEPS.length);
 
     tutorialBanner.hidden = !visible;
     if (!visible) {
       return;
     }
 
-    if (isLevel2) {
+    if (hasIntro) {
       if (tutorialStepIndicator) {
-        tutorialStepIndicator.textContent = "LEVEL 2 // BRIEFING";
+        tutorialStepIndicator.textContent = "LEVEL " + state.currentLevel + " // BRIEFING";
       }
       if (tutorialText) {
         tutorialText.textContent = cfg.intro;
@@ -553,9 +618,12 @@
     return defs.map(function (h) {
       return {
         x: h.x,
+        baseX: h.x,
         y: h.y,
         radius: h.radius,
         speed: h.speed,
+        moveAmpX: h.moveAmpX || 0,
+        moveSpeed: h.moveSpeed || 0,
         angle: 0
       };
     });
@@ -563,6 +631,7 @@
 
   function resetGameplaySession() {
     const cfg = getLevelConfig();
+    state.levelTheme = cfg.theme || "workshop";
     state.crankAngle = 0;
     state.prevCrankAngle = 0;
     state.secondaryGearAngle = 0;
@@ -657,11 +726,33 @@
     }
     if (buttons.playLevel2) {
       buttons.playLevel2.addEventListener("click", function () {
-        if (!state.level2Unlocked) {
+        if (state.unlockedLevel < 2) {
           return;
         }
         playSound("click");
         state.currentLevel = 2;
+        resetGameplaySession();
+        showScreen("game");
+      });
+    }
+    if (buttons.playLevel3) {
+      buttons.playLevel3.addEventListener("click", function () {
+        if (state.unlockedLevel < 3) {
+          return;
+        }
+        playSound("click");
+        state.currentLevel = 3;
+        resetGameplaySession();
+        showScreen("game");
+      });
+    }
+    if (buttons.playLevel4) {
+      buttons.playLevel4.addEventListener("click", function () {
+        if (state.unlockedLevel < 4) {
+          return;
+        }
+        playSound("click");
+        state.currentLevel = 4;
         resetGameplaySession();
         showScreen("game");
       });
@@ -733,10 +824,11 @@
     }
     if (buttons.nextLevel) {
       buttons.nextLevel.addEventListener("click", function () {
-        if (!state.level2Unlocked) {
+        if (state.currentLevel >= 4 || state.unlockedLevel < state.currentLevel + 1) {
           return;
         }
-        state.currentLevel = 2;
+        playSound("click");
+        state.currentLevel += 1;
         resetGameplaySession();
         showScreen("game");
       });
@@ -876,13 +968,18 @@
     const windBoost =
       state.wind.phase === "gust" ? cfg.windBoostRate * (state.wind.strength / 100) * dt : 0;
 
+    const heatPenalty = cfg.heatPressureRate
+      ? Math.min(8, state.elapsedTime * cfg.heatPressureRate)
+      : 0;
+    const effectiveDecay = cfg.momentumDecay + heatPenalty;
+
     if (angleDelta > 0.0005) {
       state.momentum = Math.min(100, state.momentum + MOMENTUM_GAIN_RATE * dt + windBoost);
       if (!input.isDragging) {
         playSound("crank");
       }
     } else {
-      state.momentum = Math.max(0, Math.min(100, state.momentum - cfg.momentumDecay * dt + windBoost));
+      state.momentum = Math.max(0, Math.min(100, state.momentum - effectiveDecay * dt + windBoost));
     }
 
     if (state.momentum <= 0) {
@@ -903,9 +1000,22 @@
       state.stallGraceTimer = 0;
     }
 
+    if (cfg.movingTargets && !state.isBlueprintCompleted) {
+      const offsetY = Math.sin(state.elapsedTime * 1.6) * 14;
+      for (let t = 0; t < state.targets.length; t++) {
+        const target = state.targets[t];
+        const dir = t === 0 ? 1 : -1;
+        target.cy = target.baseCy + offsetY * dir;
+        target.samples = buildTargetSamples(target.cx, target.cy, target.radius, target.shape);
+      }
+    }
+
     for (let i = 0; i < state.hazards.length; i++) {
       const h = state.hazards[i];
       h.angle = (h.angle + h.speed * dt) % (Math.PI * 2);
+      if (h.moveAmpX) {
+        h.x = h.baseX + Math.sin(state.elapsedTime * h.moveSpeed) * h.moveAmpX;
+      }
     }
 
     if (checkHazardCollision()) {
