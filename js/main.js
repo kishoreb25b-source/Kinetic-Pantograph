@@ -1620,7 +1620,7 @@
         if (gcEndEyebrow) gcEndEyebrow.textContent = "OVERHEAT LIMIT REACHED";
         if (gcEndTitle) gcEndTitle.textContent = "GEAR FAILURE";
         if (gcEndStats) {
-          gcEndStats.textContent = "SCORE: " + state.score + "  //  OVERHEATS: 3/3";
+          gcEndStats.textContent = "SCORE: " + state.score + "  //  OVERHEATS: 1/1";
         }
         if (buttons.gcEndAction) {
           buttons.gcEndAction.textContent = "TRY AGAIN";

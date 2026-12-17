@@ -1,7 +1,7 @@
 (function (global) {
   "use strict";
 
-  const MAX_OVERHEATS = 3;
+  const MAX_OVERHEATS = 1;
 
   const gl1State = {
     inputAngle: 0,

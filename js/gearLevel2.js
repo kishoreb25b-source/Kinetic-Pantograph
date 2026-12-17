@@ -52,7 +52,7 @@
     }
 
     gl2State.elapsed += dt;
-    DROP_BIN.x = 480 + Math.sin(gl2State.elapsed * 1.4) * 90;
+    DROP_BIN.x = 480 + Math.sin(gl2State.elapsed * 0.9) * 70;
 
     const dir = (input.rotateCW ? 1 : 0) - (input.rotateCCW ? 1 : 0);
     if (dir !== 0) {
@@ -73,7 +73,7 @@
     // Spawn falling balls above the lift
     gl2State.spawnTimer -= dt;
     if (gl2State.spawnTimer <= 0) {
-      gl2State.spawnTimer = 2.0;
+      gl2State.spawnTimer = 2.4;
       if (gl2State.balls.length < 3) {
         const isBonus = Math.random() < 0.35;
         gl2State.balls.push({
@@ -105,12 +105,12 @@
         continue;
       }
 
-      ball.y += 115 * dt;
+      ball.y += 90 * dt;
 
       if (!gl2State.clawOpen && gl2State.clawProgress <= 0.35 && !gl2State.carriedBall) {
         const dx = ball.x - LIFT_X;
         const dy = ball.y - clawY;
-        if (dx * dx + dy * dy <= 20 * 20) {
+        if (dx * dx + dy * dy <= 24 * 24) {
           ball.state = "carried";
           ball.wasCaught = true;
           gl2State.carriedBall = ball;
