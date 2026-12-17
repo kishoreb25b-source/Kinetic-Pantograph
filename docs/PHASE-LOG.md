@@ -316,3 +316,16 @@
 - **Browser & Screen-Size Testing:** Not performed in a live browser environment.
 - **Remaining Issues:** Interactive browser verification across desktop and mobile viewports remains for final manual review.
 
+## Phase 29: Gear Catcher Foundation
+- **Status:** Complete
+- **Files Created / Modified:**
+  - `js/gearCatcher.js` (created)
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added `GEAR CATCHER` button to the main menu and created isolated `js/gearCatcher.js` module.
+  - Implemented a toothed horizontal rack, moving mechanical carriage, and rotating pinion gear driven by delta-time `A`/`D` or `Left`/`Right` Arrow input.
+  - Preserved Levels 1–5 and all existing progression/pantograph mechanics unchanged.
+

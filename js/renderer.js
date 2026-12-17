@@ -597,14 +597,18 @@
       drawWorkshopBackground(ctx, width, height, state);
       drawFrame(ctx, width, height);
       drawWorkshopMarks(ctx, width, height);
-      drawWindIndicators(ctx, width, height, state);
-      drawBlueprintTargetAndTrace(ctx, width, height, state);
-      drawHazards(ctx, state);
-      drawMechanicalOperator(ctx, width, height);
-      drawCoupledGears(ctx, width, height, state);
-      drawPantographLinkage(ctx, width, height, state);
-      drawCrank(ctx, width, height, state);
-      drawStallEffect(ctx, width, height, state);
+      if (state.mode === "gearCatcher" && global.GearCatcher) {
+        global.GearCatcher.render(ctx, width, height, state);
+      } else {
+        drawWindIndicators(ctx, width, height, state);
+        drawBlueprintTargetAndTrace(ctx, width, height, state);
+        drawHazards(ctx, state);
+        drawMechanicalOperator(ctx, width, height);
+        drawCoupledGears(ctx, width, height, state);
+        drawPantographLinkage(ctx, width, height, state);
+        drawCrank(ctx, width, height, state);
+        drawStallEffect(ctx, width, height, state);
+      }
     } else {
       drawGrid(ctx, width, height);
       drawFrame(ctx, width, height);

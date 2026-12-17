@@ -25,6 +25,8 @@
 
   const buttons = {
     play: document.getElementById("playBtn"),
+    gearCatcher: document.getElementById("gearCatcherBtn"),
+    playGearCatcherLevel: document.getElementById("playGearCatcherLevelBtn"),
     levels: document.getElementById("levelsBtn"),
     levelsBack: document.getElementById("levelsBackBtn"),
     playLevel1: document.getElementById("playLevel1Btn"),
@@ -285,6 +287,7 @@
 
   const state = {
     screen: "menu",
+    mode: "pantograph",
     currentLevel: 1,
     unlockedLevel: 1,
     level2Unlocked: false,
@@ -580,12 +583,34 @@
   }
 
   function launchLevel(levelNumber) {
+    state.mode = "pantograph";
     state.currentLevel = levelNumber;
     if (!state.tutorialCompleted) {
       openGuidedTutorial(levelNumber);
       return;
     }
     resetGameplaySession();
+    showScreen("game");
+  }
+
+  function launchGearCatcher() {
+    state.mode = "gearCatcher";
+    state.levelTheme = "workshop";
+    state.isStalled = false;
+    state.isCollided = false;
+    state.isBlueprintCompleted = false;
+    if (window.GearCatcher) {
+      window.GearCatcher.reset();
+    }
+    if (hudLevelName) {
+      hudLevelName.textContent = "GEAR CATCHER";
+    }
+    if (rulesLevelTitle) {
+      rulesLevelTitle.textContent = "GEAR CATCHER // RACK & PINION";
+    }
+    if (rulesLevelObjective) {
+      rulesLevelObjective.textContent = "Use A / D or Left / Right Arrow keys to move the pinion carriage along the rack.";
+    }
     showScreen("game");
   }
 
@@ -978,6 +1003,18 @@
         launchLevel(1);
       });
     }
+    if (buttons.gearCatcher) {
+      buttons.gearCatcher.addEventListener("click", function () {
+        playSound("click");
+        launchGearCatcher();
+      });
+    }
+    if (buttons.playGearCatcherLevel) {
+      buttons.playGearCatcherLevel.addEventListener("click", function () {
+        playSound("click");
+        launchGearCatcher();
+      });
+    }
     if (buttons.levels) {
       buttons.levels.addEventListener("click", function () {
         playSound("click");
@@ -1275,6 +1312,13 @@
     }
 
     if (state.screen !== "game" || state.isStalled || state.isCollided) {
+      return;
+    }
+
+    if (state.mode === "gearCatcher") {
+      if (window.GearCatcher) {
+        window.GearCatcher.update(dt, input);
+      }
       return;
     }
 
