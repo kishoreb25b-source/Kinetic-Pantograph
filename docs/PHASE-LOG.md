@@ -498,3 +498,15 @@
   - Verified all relative paths, script loading order, and zero-backend static compatibility.
   - Updated `README.md` with game overview, 5 campaign levels, Gear Catcher mode, controls, local run instructions, and technology stack.
 
+## Redesign Phase 1: Complete Audit & Game Foundation
+- **Status:** Complete
+- **Files Inspected:** `index.html`, `css/styles.css`, `js/main.js`, `js/renderer.js`, `js/audio.js`, `js/gearCatcher.js`, `js/gearLevel1.js`–`js/gearLevel5.js`, `docs/PHASE-LOG.md`, `README.md`
+- **Files Modified:**
+  - `index.html`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Audited all 5 levels, HUD, rules panel, and tutorial system.
+  - Hid outdated pantograph-only HUD items (`TARGET A`, `TARGET B`, `TOTAL`, `WIND`, `MOMENTUM`, `GEAR <`, `GEAR >`, `AUTO`) during the 5-level gear campaign.
+  - Removed outdated pantograph controls/rules from `#rulesPanel`, disabled the legacy `#tutorialBanner` overlay, and added `#guidedReplayBtn` (`REPLAY`) to the tutorial screen.
+

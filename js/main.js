@@ -85,6 +85,7 @@
   const guidedStepTitle = document.getElementById("guidedStepTitle");
   const guidedStepBody = document.getElementById("guidedStepBody");
   const guidedBackBtn = document.getElementById("guidedBackBtn");
+  const guidedReplayBtn = document.getElementById("guidedReplayBtn");
   const guidedNextBtn = document.getElementById("guidedNextBtn");
   const guidedStartBtn = document.getElementById("guidedStartBtn");
 
@@ -570,6 +571,13 @@
     if (guidedStepBody) {
       guidedStepBody.textContent = step.body;
     }
+    if (guidedReplayBtn) {
+      guidedReplayBtn.addEventListener("click", function () {
+        playSound("click");
+        state.guidedStep = 0;
+        renderGuidedTutorialStep();
+      });
+    }
     if (guidedBackBtn) {
       guidedBackBtn.disabled = state.guidedStep === 0;
     }
@@ -830,38 +838,8 @@
   }
 
   function updateTutorialBanner() {
-    if (!tutorialBanner) {
-      return;
-    }
-    const cfg = getLevelConfig();
-    const hasIntro = state.currentLevel >= 2 && Boolean(cfg.intro);
-    const visible =
-      state.screen === "game" &&
-      state.tutorial.active &&
-      !state.tutorial.dismissed &&
-      (hasIntro || state.tutorial.step < TUTORIAL_STEPS.length);
-
-    tutorialBanner.hidden = !visible;
-    if (!visible) {
-      return;
-    }
-
-    if (hasIntro) {
-      if (tutorialStepIndicator) {
-        tutorialStepIndicator.textContent = "LEVEL " + state.currentLevel + " // BRIEFING";
-      }
-      if (tutorialText) {
-        tutorialText.textContent = cfg.intro;
-      }
-      return;
-    }
-
-    if (tutorialStepIndicator) {
-      tutorialStepIndicator.textContent =
-        "STEP " + (state.tutorial.step + 1) + " / " + TUTORIAL_STEPS.length;
-    }
-    if (tutorialText) {
-      tutorialText.textContent = TUTORIAL_STEPS[state.tutorial.step];
+    if (tutorialBanner) {
+      tutorialBanner.hidden = true;
     }
   }
 
@@ -1096,6 +1074,13 @@
       buttons.settings.addEventListener("click", function () {
         playSound("click");
         showScreen("settings");
+      });
+    }
+    if (guidedReplayBtn) {
+      guidedReplayBtn.addEventListener("click", function () {
+        playSound("click");
+        state.guidedStep = 0;
+        renderGuidedTutorialStep();
       });
     }
     if (guidedBackBtn) {

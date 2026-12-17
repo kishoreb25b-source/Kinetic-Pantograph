@@ -64,9 +64,10 @@
           <p id="guidedStepBody" class="tutorial-text"></p>
           <div class="panel-footer">
             <div class="hud-actions">
+              <button id="guidedReplayBtn" class="mech-btn" type="button">REPLAY</button>
               <button id="guidedBackBtn" class="mech-btn" type="button">BACK</button>
               <button id="guidedNextBtn" class="mech-btn mech-btn--primary" type="button">NEXT</button>
-              <button id="guidedStartBtn" class="mech-btn mech-btn--primary" type="button" hidden>START GAME</button>
+              <button id="guidedStartBtn" class="mech-btn mech-btn--primary" type="button" hidden>START LEVEL</button>
               <button id="howToPlayBackBtn" class="mech-btn" type="button">SKIP</button>
             </div>
           </div>
@@ -102,7 +103,7 @@
         <div class="hud-group">
           <div class="hud-item">
             <span class="hud-label">LEVEL</span>
-            <span id="hudLevelName" class="hud-value">01 // DRAFTING BAY</span>
+            <span id="hudLevelName" class="hud-value">01 // GEAR TRANSMISSION</span>
           </div>
           <div class="hud-item">
             <span class="hud-label">TIME</span>
@@ -112,35 +113,37 @@
             <span class="hud-label">SCORE</span>
             <span id="hudScoreValue" class="hud-value hud-mono">0</span>
           </div>
-          <div class="hud-item">
-            <span class="hud-label">TARGET A</span>
-            <span id="hudTargetAValue" class="hud-value hud-mono">0%</span>
-          </div>
-          <div class="hud-item">
-            <span class="hud-label">TARGET B</span>
-            <span id="hudTargetBValue" class="hud-value hud-mono">0%</span>
-          </div>
-          <div class="hud-item">
-            <span class="hud-label">TOTAL</span>
-            <span id="hudCompletionValue" class="hud-value hud-mono">0%</span>
-          </div>
-          <div class="hud-item">
-            <span class="hud-label">WIND</span>
-            <span id="hudWindPhase" class="hud-value">LULL</span>
-            <span id="hudWindStrength" class="hud-value hud-mono">15%</span>
-          </div>
-          <div class="hud-item hud-momentum">
-            <span class="hud-label">MOMENTUM</span>
-            <div class="meter-track" aria-hidden="true">
-              <div id="hudMomentumFill" class="meter-fill" style="width: 0%;"></div>
+          <div id="hudPantographExtras" class="hud-group" hidden>
+            <div class="hud-item">
+              <span class="hud-label">TARGET A</span>
+              <span id="hudTargetAValue" class="hud-value hud-mono">0%</span>
             </div>
-            <span id="hudMomentumValue" class="hud-value hud-mono">0%</span>
+            <div class="hud-item">
+              <span class="hud-label">TARGET B</span>
+              <span id="hudTargetBValue" class="hud-value hud-mono">0%</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">TOTAL</span>
+              <span id="hudCompletionValue" class="hud-value hud-mono">0%</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">WIND</span>
+              <span id="hudWindPhase" class="hud-value">LULL</span>
+              <span id="hudWindStrength" class="hud-value hud-mono">15%</span>
+            </div>
+            <div class="hud-item hud-momentum">
+              <span class="hud-label">MOMENTUM</span>
+              <div class="meter-track" aria-hidden="true">
+                <div id="hudMomentumFill" class="meter-fill" style="width: 0%;"></div>
+              </div>
+              <span id="hudMomentumValue" class="hud-value hud-mono">0%</span>
+            </div>
           </div>
         </div>
         <div class="hud-actions">
-          <button id="gearLeftBtn" class="mech-btn mech-btn--compact" type="button">GEAR &lt;</button>
-          <button id="gearRightBtn" class="mech-btn mech-btn--compact" type="button">GEAR &gt;</button>
-          <button id="autoPlayBtn" class="mech-btn mech-btn--compact" type="button">AUTO: OFF</button>
+          <button id="gearLeftBtn" class="mech-btn mech-btn--compact" type="button" hidden>GEAR &lt;</button>
+          <button id="gearRightBtn" class="mech-btn mech-btn--compact" type="button" hidden>GEAR &gt;</button>
+          <button id="autoPlayBtn" class="mech-btn mech-btn--compact" type="button" hidden>AUTO: OFF</button>
           <button id="pauseBtn" class="mech-btn mech-btn--compact" type="button">PAUSE</button>
           <button id="gameBackBtn" class="mech-btn mech-btn--compact" type="button">MENU</button>
         </div>
@@ -233,22 +236,15 @@
         <div class="divider" aria-hidden="true"></div>
         <p class="eyebrow">OPERATOR REFERENCE</p>
         <h2 class="rules-heading">CONTROLS</h2>
-        <ul class="rules-controls">
-          <li><strong>A / D or Left / Right Arrow</strong> – Rotate the crank.</li>
-          <li><strong>Mouse click and drag</strong> – Rotate the crank manually.</li>
+        <ul id="rulesControlsList" class="rules-controls">
+          <li><strong>A / D or Left / Right Arrow</strong> – Operate gear mechanism.</li>
           <li><strong>PAUSE</strong> – Pause the game.</li>
-          <li><strong>RETRY</strong> – Restart the current level.</li>
         </ul>
         <div class="divider" aria-hidden="true"></div>
         <h2 class="rules-heading">BASIC RULES</h2>
-        <ol class="rules-list">
-          <li>Rotate the crank to operate the pantograph.</li>
-          <li>Maintain momentum to keep the machine running.</li>
-          <li>Guide the stylus through the blueprint targets.</li>
-          <li>Avoid red mechanical hazards.</li>
-          <li>Complete the required target coverage.</li>
-          <li>The machine stalls if momentum stays at zero for too long.</li>
-          <li>Gusts can help increase momentum; during lulls, keep cranking.</li>
+        <ol id="rulesBasicList" class="rules-list">
+          <li>Follow the level objective shown above.</li>
+          <li>Complete the target before reaching the failure limit.</li>
         </ol>
       </aside>
     </div>
