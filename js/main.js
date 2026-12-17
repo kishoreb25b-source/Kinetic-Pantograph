@@ -1145,6 +1145,10 @@
           return;
         }
         playSound("click");
+        if (state.mode === "pantograph" && state.currentLevel === 3 && window.GearLevel3) {
+          window.GearLevel3.setDiverter(-1);
+          return;
+        }
         state.gearShift = -1;
       });
     }
@@ -1154,6 +1158,10 @@
           return;
         }
         playSound("click");
+        if (state.mode === "pantograph" && state.currentLevel === 3 && window.GearLevel3) {
+          window.GearLevel3.setDiverter(1);
+          return;
+        }
         state.gearShift = 1;
       });
     }

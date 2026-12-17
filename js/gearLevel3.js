@@ -57,13 +57,13 @@
     // Spawn balls from upper chute
     gl3State.spawnTimer -= dt;
     if (gl3State.spawnTimer <= 0) {
-      gl3State.spawnTimer = 2.0;
-      if (gl3State.balls.length < 3) {
+      gl3State.spawnTimer = 1.6;
+      if (gl3State.balls.length < 4) {
         gl3State.balls.push({
           x: 480,
           y: 120,
           vx: 0,
-          vy: 105,
+          vy: 130,
           routed: false,
           scored: false
         });
@@ -78,7 +78,7 @@
       // Route at diverter
       if (!b.routed && b.y >= 285) {
         b.routed = true;
-        b.vx = gl3State.diverterPos < 0 ? -115 : 115;
+        b.vx = gl3State.diverterPos < 0 ? -142 : 142;
       }
 
       // Check LEFT BIN
