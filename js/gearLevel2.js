@@ -55,7 +55,7 @@
 
     gl2State.elapsed += dt;
     gl2State.liftX = 480 + Math.sin(gl2State.elapsed * 0.45) * 40;
-    DROP_BIN.x = 480 + Math.sin(gl2State.elapsed * 0.65) * 60;
+    DROP_BIN.x = 480;
 
     const dir = (input.rotateCW ? 1 : 0) - (input.rotateCCW ? 1 : 0);
     if (dir !== 0) {
