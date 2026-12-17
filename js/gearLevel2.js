@@ -68,7 +68,7 @@
     // Spawn falling balls above the lift
     gl2State.spawnTimer -= dt;
     if (gl2State.spawnTimer <= 0) {
-      gl2State.spawnTimer = 2.4;
+      gl2State.spawnTimer = 2.0;
       if (gl2State.balls.length < 3) {
         gl2State.balls.push({
           x: LIFT_X + (Math.random() * 24 - 12),
@@ -96,12 +96,12 @@
         continue;
       }
 
-      ball.y += 85 * dt;
+      ball.y += 115 * dt;
 
       if (!gl2State.clawOpen && gl2State.clawProgress <= 0.35 && !gl2State.carriedBall) {
         const dx = ball.x - LIFT_X;
         const dy = ball.y - clawY;
-        if (dx * dx + dy * dy <= 25 * 25) {
+        if (dx * dx + dy * dy <= 20 * 20) {
           ball.state = "carried";
           gl2State.carriedBall = ball;
           continue;
