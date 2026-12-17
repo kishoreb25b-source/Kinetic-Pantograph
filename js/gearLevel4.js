@@ -80,6 +80,7 @@
           gl4State.delivered += 1;
           gl4State.score += 150;
           gl4State.flashTimer = 0.4;
+          if (global.Sound) global.Sound.play("deliver");
           gl4State.chuteIndex = (gl4State.chuteIndex + 1) % CHUTE_POSITIONS.length;
           gl4State.fallingObj = null;
         }

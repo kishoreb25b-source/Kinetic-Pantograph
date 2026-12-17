@@ -150,6 +150,11 @@ body {
   transform: translateY(0);
 }
 
+.mech-btn:focus-visible {
+  outline: 2px solid #7ea8d4;
+  outline-offset: 2px;
+}
+
 .mech-btn--primary {
   border-color: #6b93bd;
   background: linear-gradient(180deg, #27384b 0%, #1b2836 100%);

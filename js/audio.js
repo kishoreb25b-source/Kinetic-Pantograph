@@ -75,6 +75,10 @@
 
     if (effect === "click") {
       playTone(520, 440, 0.04, "sine", 0.05);
+    } else if (effect === "deliver") {
+      playTone(780, 1040, 0.12, "sine", 0.08);
+    } else if (effect === "overheat") {
+      playTone(260, 180, 0.14, "sawtooth", 0.06);
     } else if (effect === "target") {
       playTone(660, 880, 0.14, "sine", 0.08);
     } else if (effect === "levelComplete") {

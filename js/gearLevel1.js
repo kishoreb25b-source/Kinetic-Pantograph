@@ -54,6 +54,7 @@
       gl1State.heat = Math.min(100, gl1State.heat + (absSpeed > 2.4 ? 22 : 8) * dt);
       if (gl1State.heat >= 100) {
         gl1State.overheated = true;
+        if (global.Sound) global.Sound.play("overheat");
       }
     } else {
       gl1State.heat = Math.max(0, gl1State.heat - 20 * dt);

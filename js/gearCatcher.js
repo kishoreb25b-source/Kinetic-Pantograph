@@ -147,6 +147,7 @@
         gcState.delivered += 1;
         gcState.score += POINTS_PER_DELIVERY;
         gcState.deliveryFlashTimer = 0.45;
+        if (global.Sound) global.Sound.play("deliver");
         gcState.balls.splice(i, 1);
         continue;
       }

@@ -117,6 +117,7 @@
         ball.scored = true;
         gl2State.delivered += 1;
         gl2State.score += 100;
+        if (global.Sound) global.Sound.play("deliver");
         gl2State.balls.splice(i, 1);
         continue;
       }

@@ -92,6 +92,7 @@
         if (gl3State.leftCount < BIN_TARGET) {
           gl3State.leftCount += 1;
           gl3State.score += 150;
+          if (global.Sound) global.Sound.play("deliver");
         } else {
           gl3State.missed += 1;
         }
@@ -110,6 +111,7 @@
         if (gl3State.rightCount < BIN_TARGET) {
           gl3State.rightCount += 1;
           gl3State.score += 150;
+          if (global.Sound) global.Sound.play("deliver");
         } else {
           gl3State.missed += 1;
         }
