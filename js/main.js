@@ -98,8 +98,8 @@
       objective: "Move the vertical rack-and-pinion lift (A/D) and press Space/Click to catch and deliver 5 balls."
     },
     3: {
-      title: "Level 3 – Furnace Core",
-      objective: "Trace zigzag paths while managing heat pressure."
+      title: "Level 3 – Direction Controller",
+      objective: "Use Q/E or Up/Down to switch the bevel diverter and route 3 balls into each bin."
     },
     4: {
       title: "Level 4 – Storm Circuit",
@@ -204,7 +204,7 @@
     },
     {
       id: 3,
-      name: "03 // FURNACE CORE",
+      name: "03 // DIRECTION CONTROLLER",
       theme: "furnace",
       targetShape: "zigzag",
       targetOffsetX: 52,
@@ -955,6 +955,8 @@
       window.GearLevel1.reset();
     } else if (state.currentLevel === 2 && window.GearLevel2) {
       window.GearLevel2.reset();
+    } else if (state.currentLevel === 3 && window.GearLevel3) {
+      window.GearLevel3.reset();
     }
     updateRulesPanelLevelInfo();
     updateTargetCoverage();
@@ -1288,6 +1290,18 @@
         }
         return;
       }
+      if (state.mode === "pantograph" && state.currentLevel === 3 && window.GearLevel3) {
+        if (event.code === "KeyQ" || event.code === "ArrowUp") {
+          window.GearLevel3.setDiverter(-1);
+          playSound("click");
+          return;
+        }
+        if (event.code === "KeyE" || event.code === "ArrowDown") {
+          window.GearLevel3.setDiverter(1);
+          playSound("click");
+          return;
+        }
+      }
       if (event.code === "KeyQ" || event.code === "ArrowUp") {
         state.gearShift = -1;
         playSound("click");
@@ -1304,6 +1318,18 @@
     });
 
     window.addEventListener("keyup", function (event) {
+      if (state.mode === "pantograph" && state.currentLevel === 3 && window.GearLevel3) {
+        if (event.code === "KeyQ" || event.code === "ArrowUp") {
+          window.GearLevel3.setDiverter(-1);
+          playSound("click");
+          return;
+        }
+        if (event.code === "KeyE" || event.code === "ArrowDown") {
+          window.GearLevel3.setDiverter(1);
+          playSound("click");
+          return;
+        }
+      }
       if (event.code === "KeyQ" || event.code === "ArrowUp") {
         state.gearShift = -1;
         playSound("click");
@@ -1469,6 +1495,47 @@
         if (gcEndStats) {
           gcEndStats.textContent =
             "SCORE: " + stats.score + "  //  DELIVERED: " + stats.delivered + "/5  //  MISSED: " + stats.missed + "/5";
+        }
+        if (buttons.gcEndAction) buttons.gcEndAction.textContent = "TRY AGAIN";
+        showScreen("gcEnd");
+      }
+      return;
+    }
+
+    if (state.mode === "pantograph" && state.currentLevel === 3 && window.GearLevel3) {
+      state.elapsedTime += dt;
+      updateTimerHud();
+      const res = window.GearLevel3.update(dt, input);
+      const stats = window.GearLevel3.getStats();
+      state.score = stats.score;
+      updateScoreHud();
+      if (res === "won") {
+        playSound("levelComplete");
+        if (state.unlockedLevel < 4) {
+          state.unlockedLevel = 4;
+        }
+        if (state.score > (state.bestScores[3] || 0)) {
+          state.bestScores[3] = state.score;
+        }
+        saveProgress();
+        updateMenuUnlockUi();
+        if (buttons.nextLevel) buttons.nextLevel.hidden = false;
+        if (levelCompleteTitle) levelCompleteTitle.textContent = "LEVEL COMPLETE";
+        if (levelCompleteStats) {
+          levelCompleteStats.textContent =
+            "SCORE: " + state.score + "  //  TIME: " + formatTimeMMSS(state.elapsedTime);
+        }
+        if (levelCompleteBest) {
+          levelCompleteBest.textContent = "BEST SCORE (LVL 3): " + (state.bestScores[3] || 0);
+        }
+        showScreen("levelComplete");
+      } else if (res === "lost") {
+        playSound("stall");
+        if (gcEndEyebrow) gcEndEyebrow.textContent = "MISS LIMIT REACHED";
+        if (gcEndTitle) gcEndTitle.textContent = "GAME OVER";
+        if (gcEndStats) {
+          gcEndStats.textContent =
+            "SCORE: " + stats.score + "  //  MISSED: " + stats.missed + "/5";
         }
         if (buttons.gcEndAction) buttons.gcEndAction.textContent = "TRY AGAIN";
         showScreen("gcEnd");

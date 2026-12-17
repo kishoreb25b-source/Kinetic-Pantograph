@@ -425,3 +425,16 @@
   - Added falling balls, claw catching (`Space` or click), and `DROP BIN` delivery (`5` deliveries to win and unlock Level 3, `5` misses for Game Over).
   - Preserved Level 1 Gear Transmission, Levels 3–5, and Gear Catcher mode unchanged.
 
+## Phase 40: New Level 3 – Direction Controller
+- **Status:** Complete
+- **Files Created / Modified:**
+  - `js/gearLevel3.js` (created)
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Replaced Level 3's old Pantograph gameplay with `js/gearLevel3.js` (`03 // DIRECTION CONTROLLER`): a 90-degree bevel gear pair driving a rotating mechanical diverter.
+  - Added ball spawning from an upper entry chute routed via `Q`/`E` or `Up`/`Down` Arrow into `LEFT BIN` (`3` needed) and `RIGHT BIN` (`3` needed), with `5`-miss Game Over and Level 4 unlock on completion.
+  - Preserved Levels 1–2, Levels 4–5, and Gear Catcher mode unchanged.
+
