@@ -550,3 +550,13 @@
   - Completed full static inspection of all 5 redesigned levels, 5 level-specific tutorials, `TRY AGAIN` retry routing, `localStorage` progression, `GearCatcher` isolation, and GitHub Pages relative paths.
   - Confirmed zero-dependency static readiness for `https://kishoreb25b-source.github.io/Kinetic-Pantograph/`.
 
+## Complete Gameplay Redesign & Bug Fix
+- **Status:** Complete
+- **Files Modified:** `js/gearLevel1.js`, `js/gearLevel2.js`, `js/gearLevel3.js`, `js/gearLevel5.js`, `js/main.js`, `README.md`, `docs/PHASE-LOG.md`
+- **Summary:**
+  - **Level 1:** Set `MAX_OVERHEATS = 1` so the first overheat triggers `GEAR FAILURE`.
+  - **Level 2:** Added horizontal oscillation to the pinion gear/lift (`liftX`) and `DROP BIN` with balanced timing (`90 px/s` fall, `2.4s` spawn).
+  - **Level 3:** Added oscillating `LEFT BIN` and `RIGHT BIN` targets with faster bevel-routed balls.
+  - **Level 4:** Preserved completely unchanged.
+  - **Level 5:** Replaced with **Counterweight Bridge Rescue** (sprocket, chain, pulley, counterweight, lifting bridge, cargo crates, and moving hazard).
+

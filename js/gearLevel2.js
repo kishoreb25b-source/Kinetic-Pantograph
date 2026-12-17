@@ -10,9 +10,10 @@
   const PINION_RADIUS = 34;
   const DELIVERY_TARGET = 5;
   const MAX_MISSED = 5;
-  const DROP_BIN = { x: 480, y: 446, width: 88, height: 44 };
+  const DROP_BIN = { x: 480, y: 446, width: 108, height: 44 };
 
   const gl2State = {
+    liftX: 480,
     liftY: 260,
     pinionAngle: 0,
     clawOpen: true,
@@ -28,6 +29,7 @@
   };
 
   function reset() {
+    gl2State.liftX = 480;
     gl2State.liftY = 260;
     gl2State.pinionAngle = 0;
     gl2State.clawOpen = true;
@@ -52,7 +54,8 @@
     }
 
     gl2State.elapsed += dt;
-    DROP_BIN.x = 480 + Math.sin(gl2State.elapsed * 0.9) * 70;
+    gl2State.liftX = 480 + Math.sin(gl2State.elapsed * 0.45) * 40;
+    DROP_BIN.x = 480 + Math.sin(gl2State.elapsed * 0.65) * 60;
 
     const dir = (input.rotateCW ? 1 : 0) - (input.rotateCCW ? 1 : 0);
     if (dir !== 0) {
@@ -77,7 +80,7 @@
       if (gl2State.balls.length < 3) {
         const isBonus = Math.random() < 0.35;
         gl2State.balls.push({
-          x: LIFT_X + (Math.random() * 24 - 12),
+          x: gl2State.liftX + (Math.random() * 18 - 9),
           y: 92,
           radius: 11,
           points: isBonus ? 200 : 100,
@@ -100,17 +103,17 @@
     for (let i = gl2State.balls.length - 1; i >= 0; i--) {
       const ball = gl2State.balls[i];
       if (ball.state === "carried") {
-        ball.x = LIFT_X;
+        ball.x = gl2State.liftX;
         ball.y = clawY;
         continue;
       }
 
-      ball.y += 90 * dt;
+      ball.y += 75 * dt;
 
       if (!gl2State.clawOpen && gl2State.clawProgress <= 0.35 && !gl2State.carriedBall) {
-        const dx = ball.x - LIFT_X;
+        const dx = ball.x - gl2State.liftX;
         const dy = ball.y - clawY;
-        if (dx * dx + dy * dy <= 24 * 24) {
+        if (dx * dx + dy * dy <= 28 * 28) {
           ball.state = "carried";
           ball.wasCaught = true;
           gl2State.carriedBall = ball;
@@ -163,7 +166,7 @@
     const step = (Math.PI * 2) / teeth;
 
     ctx.save();
-    ctx.translate(PINION_X, PINION_Y);
+    ctx.translate(gl2State.liftX - 120, PINION_Y);
     ctx.rotate(gl2State.pinionAngle);
     ctx.fillStyle = "rgba(38, 54, 74, 0.95)";
     ctx.strokeStyle = "#9ec5eb";
@@ -196,19 +199,20 @@
   }
 
   function render(ctx, width) {
+    const lx = gl2State.liftX;
     // Guide rails
     ctx.save();
     ctx.strokeStyle = "#334457";
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(432, 130);
-    ctx.lineTo(432, 430);
-    ctx.moveTo(528, 130);
-    ctx.lineTo(528, 430);
+    ctx.moveTo(lx - 48, 130);
+    ctx.lineTo(lx - 48, 430);
+    ctx.moveTo(lx + 48, 130);
+    ctx.lineTo(lx + 48, 430);
     ctx.stroke();
 
     // Vertical toothed rack attached to lift
-    const rackX = 402;
+    const rackX = lx - 78;
     const rackTop = gl2State.liftY - 70;
     ctx.fillStyle = "#273342";
     ctx.strokeStyle = "#5d7a99";
@@ -238,12 +242,12 @@
     ctx.lineWidth = 4;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(LIFT_X, hubY);
-    ctx.lineTo(LIFT_X - spread, hubY + 20);
-    ctx.lineTo(LIFT_X - spread * 0.45, hubY + 36);
-    ctx.moveTo(LIFT_X, hubY);
-    ctx.lineTo(LIFT_X + spread, hubY + 20);
-    ctx.lineTo(LIFT_X + spread * 0.45, hubY + 36);
+    ctx.moveTo(lx, hubY);
+    ctx.lineTo(lx - spread, hubY + 20);
+    ctx.lineTo(lx - spread * 0.45, hubY + 36);
+    ctx.moveTo(lx, hubY);
+    ctx.lineTo(lx + spread, hubY + 20);
+    ctx.lineTo(lx + spread * 0.45, hubY + 36);
     ctx.stroke();
     ctx.restore();
 

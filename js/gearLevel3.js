@@ -17,6 +17,7 @@
     rightCount: 0,
     missed: 0,
     score: 0,
+    elapsed: 0,
     status: "playing"
   };
 
@@ -31,6 +32,7 @@
     gl3State.rightCount = 0;
     gl3State.missed = 0;
     gl3State.score = 0;
+    gl3State.elapsed = 0;
     gl3State.status = "playing";
   }
 
@@ -42,6 +44,10 @@
     if (gl3State.status !== "playing") {
       return gl3State.status;
     }
+
+    gl3State.elapsed += dt;
+    LEFT_BIN.x = 300 + Math.sin(gl3State.elapsed * 1.1) * 28;
+    RIGHT_BIN.x = 660 - Math.sin(gl3State.elapsed * 1.1) * 28;
 
     const dir = (input.rotateCW ? 1 : 0) - (input.rotateCCW ? 1 : 0);
     const targetSpeed = dir * 3.2;

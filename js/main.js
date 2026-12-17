@@ -107,8 +107,8 @@
       objective: "Use the worm gear (A/D or Q/E) to align the carriage and press Space/Click to drop 5 objects."
     },
     5: {
-      title: "Level 5 – Master Mechanical Escape",
-      objective: "Complete all 5 mechanical stages including the combined Master Mechanism!"
+      title: "Level 5 – Counterweight Bridge Rescue",
+      objective: "Use A/D to raise/lower the counterweight bridge and rescue 4 cargo crates."
     }
   };
 
@@ -627,16 +627,16 @@
     if (lvl === 5) {
       return [
         {
-          title: "MASTER MECHANICAL ESCAPE",
-          body: "Complete 5 sequential stages: Spur Power, Crane Rescue, Bevel Routing, Worm Precision, and Master Mechanism."
+          title: "COUNTERWEIGHT BRIDGE RESCUE",
+          body: "Operate the sprocket, chain, pulley, and counterweight to raise and lower the lifting bridge."
         },
         {
-          title: "STAGE 5 COMBINED CONTROLS",
-          body: "In Stage 5, press E / Down to arm the bevel diverter, then use A / D + Space / Click to drop the object."
+          title: "CONTROLS & HAZARD",
+          body: "Use A / D or Left / Right Arrow to align the bridge with the platform deck while avoiding the moving hazard."
         },
         {
           title: "CAMPAIGN VICTORY",
-          body: "Finish all 5 stages to achieve CAMPAIGN COMPLETE! Click START LEVEL to begin!"
+          body: "Rescue 4 cargo crates to achieve CAMPAIGN COMPLETE! 4 lost crates ends the round."
         }
       ];
     }

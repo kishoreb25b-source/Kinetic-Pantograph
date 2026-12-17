@@ -13,7 +13,7 @@ A 2D mechanical puzzle and gear-transmission game built with **HTML5 Canvas**, *
 2. **Level 2 – Mechanical Lift:** Operate a vertical rack-and-pinion lift and claw to catch and deliver 5 balls.
 3. **Level 3 – Direction Controller:** Use 90° bevel gears and a diverter to route 3 balls into `LEFT BIN` and 3 into `RIGHT BIN`.
 4. **Level 4 – Precision Factory:** Use a 4:1 worm gear carriage to drop 5 fragile objects into the narrow target chute.
-5. **Level 5 – Master Gearworks:** Complete all 4 mechanical stages in sequence to finish the campaign.
+5. **Level 5 – Counterweight Bridge Rescue:** Operate a sprocket, chain, pulley, and counterweight to raise/lower a bridge and rescue 4 cargo crates.
 
 ## Gear Catcher Mode
 Launch **GEAR CATCHER** from the Main Menu or **LEVELS** screen to operate a horizontal rack-and-pinion carriage, Spur/Bevel/Worm gear train, and mechanical claw—deliver 5 falling balls to `DROP BIN` before missing 5.
