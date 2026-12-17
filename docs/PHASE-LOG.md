@@ -329,3 +329,11 @@
   - Implemented a toothed horizontal rack, moving mechanical carriage, and rotating pinion gear driven by delta-time `A`/`D` or `Left`/`Right` Arrow input.
   - Preserved Levels 1–5 and all existing progression/pantograph mechanics unchanged.
 
+## Phase 30: Gear Catcher in Level Selection
+- **Status:** Complete
+- **Files Modified:**
+  - `docs/PHASE-LOG.md` (with `index.html` and `js/main.js` already updated)
+- **Summary:**
+  - Verified `GEAR CATCHER // RACK & PINION` (`#playGearCatcherLevelBtn`) is present in `#levelsScreen` alongside `LEVEL 1 // DRAFTING BAY`.
+  - Confirmed clicking it calls `launchGearCatcher()`, while Levels 1–5, the Main Menu `GEAR CATCHER` button, and `MENU` return navigation remain intact.
+
