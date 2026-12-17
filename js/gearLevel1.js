@@ -50,14 +50,15 @@
     }
 
     if (absSpeed > 0.4) {
-      gl1State.charge = Math.min(100, gl1State.charge + absSpeed * 7.5 * dt);
-      gl1State.heat = Math.min(100, gl1State.heat + (absSpeed > 2.4 ? 22 : 8) * dt);
+      gl1State.charge = Math.min(100, gl1State.charge + absSpeed * 4.5 * dt);
+      gl1State.heat = Math.min(100, gl1State.heat + (absSpeed > 2.4 ? 34 : 14) * dt);
       if (gl1State.heat >= 100) {
         gl1State.overheated = true;
         if (global.Sound) global.Sound.play("overheat");
       }
     } else {
-      gl1State.heat = Math.max(0, gl1State.heat - 20 * dt);
+      gl1State.charge = Math.max(0, gl1State.charge - 4 * dt);
+      gl1State.heat = Math.max(0, gl1State.heat - 24 * dt);
     }
 
     gl1State.score = Math.round(gl1State.charge * 10);
