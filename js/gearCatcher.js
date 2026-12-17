@@ -6,6 +6,13 @@
   const RACK_MAX_X = 820;
   const PINION_RADIUS = 24;
   const CARRIAGE_SPEED = 260;
+  const CLAW_GRASP_Y = 392;
+  const BALL_RADIUS = 11;
+  const BALL_FALL_SPEED = 95;
+  const SPAWN_INTERVAL = 2.4;
+  const MAX_ACTIVE_BALLS = 3;
+  const POINTS_PER_DELIVERY = 100;
+  const CONTAINER = { x: 760, y: 446, width: 88, height: 46 };
 
   const gcState = {
     carriageX: 480,
@@ -16,7 +23,13 @@
     wormWheelAngle: 0,
     precisionMode: false,
     clawOpen: true,
-    clawProgress: 1
+    clawProgress: 1,
+    balls: [],
+    carriedBall: null,
+    spawnTimer: 1.0,
+    score: 0,
+    delivered: 0,
+    missed: 0
   };
 
   function reset() {
@@ -29,6 +42,12 @@
     gcState.precisionMode = false;
     gcState.clawOpen = true;
     gcState.clawProgress = 1;
+    gcState.balls = [];
+    gcState.carriedBall = null;
+    gcState.spawnTimer = 1.0;
+    gcState.score = 0;
+    gcState.delivered = 0;
+    gcState.missed = 0;
   }
 
   function toggleClaw() {
@@ -54,6 +73,74 @@
       gcState.clawProgress = Math.min(target, gcState.clawProgress + dt * 7);
     } else if (gcState.clawProgress > target) {
       gcState.clawProgress = Math.max(target, gcState.clawProgress - dt * 7);
+    }
+
+    // Spawn falling balls
+    gcState.spawnTimer -= dt;
+    if (gcState.spawnTimer <= 0) {
+      gcState.spawnTimer = SPAWN_INTERVAL;
+      if (gcState.balls.length < MAX_ACTIVE_BALLS) {
+        const spawnX = 170 + Math.random() * 500;
+        gcState.balls.push({
+          x: spawnX,
+          y: 86,
+          radius: BALL_RADIUS,
+          state: "falling",
+          scored: false
+        });
+      }
+    }
+
+    // Release carried ball when claw opens
+    if (gcState.carriedBall && gcState.clawOpen && gcState.clawProgress >= 0.65) {
+      gcState.carriedBall.state = "falling";
+      gcState.carriedBall = null;
+    }
+
+    // Update balls
+    for (let i = gcState.balls.length - 1; i >= 0; i--) {
+      const ball = gcState.balls[i];
+      if (ball.state === "carried") {
+        ball.x = gcState.carriageX;
+        ball.y = CLAW_GRASP_Y;
+        continue;
+      }
+
+      ball.y += BALL_FALL_SPEED * dt;
+
+      // Catch check: claw must be closed and empty
+      if (!gcState.clawOpen && gcState.clawProgress <= 0.35 && !gcState.carriedBall) {
+        const dx = ball.x - gcState.carriageX;
+        const dy = ball.y - CLAW_GRASP_Y;
+        const catchR = ball.radius + 14;
+        if (dx * dx + dy * dy <= catchR * catchR) {
+          ball.state = "carried";
+          gcState.carriedBall = ball;
+          continue;
+        }
+      }
+
+      // Container delivery check
+      const halfW = CONTAINER.width / 2 - 6;
+      if (
+        !ball.scored &&
+        ball.x >= CONTAINER.x - halfW &&
+        ball.x <= CONTAINER.x + halfW &&
+        ball.y >= CONTAINER.y - 6 &&
+        ball.y <= CONTAINER.y + 24
+      ) {
+        ball.scored = true;
+        gcState.delivered += 1;
+        gcState.score += POINTS_PER_DELIVERY;
+        gcState.balls.splice(i, 1);
+        continue;
+      }
+
+      // Missed ball check
+      if (ball.y > 505) {
+        gcState.missed += 1;
+        gcState.balls.splice(i, 1);
+      }
     }
   }
 
@@ -300,18 +387,71 @@
     ctx.restore();
   }
 
+  function drawContainer(ctx) {
+    const left = CONTAINER.x - CONTAINER.width / 2;
+    const top = CONTAINER.y;
+    ctx.save();
+    ctx.fillStyle = "rgba(24, 38, 52, 0.9)";
+    ctx.strokeStyle = "#4cd98c";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(left, top);
+    ctx.lineTo(left + 8, top + CONTAINER.height);
+    ctx.lineTo(left + CONTAINER.width - 8, top + CONTAINER.height);
+    ctx.lineTo(left + CONTAINER.width, top);
+    ctx.stroke();
+    ctx.fill();
+
+    ctx.fillStyle = "#7ef0b2";
+    ctx.font = "700 10px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("DROP BIN", CONTAINER.x, top + CONTAINER.height / 2 + 4);
+    ctx.restore();
+  }
+
+  function drawBalls(ctx) {
+    for (let i = 0; i < gcState.balls.length; i++) {
+      const b = gcState.balls[i];
+      ctx.save();
+      ctx.fillStyle = b.state === "carried" ? "#f0b35e" : "#7ea8d4";
+      ctx.strokeStyle = "#e6edf5";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawStatsHud(ctx) {
+    ctx.save();
+    ctx.fillStyle = "#e6edf5";
+    ctx.font = "700 12px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("SCORE: " + gcState.score, 100, 108);
+    ctx.fillStyle = "#7ef0b2";
+    ctx.fillText("DELIVERED: " + gcState.delivered, 200, 108);
+    ctx.fillStyle = "#e05a5a";
+    ctx.fillText("MISSED: " + gcState.missed, 320, 108);
+    ctx.restore();
+  }
+
   function render(ctx, width) {
     ctx.save();
     ctx.fillStyle = "#7f93a8";
     ctx.font = "600 12px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("GEAR CATCHER  //  RACK & PINION + GEAR TRAIN", width / 2, 108);
+    ctx.textAlign = "right";
+    ctx.fillText("GEAR CATCHER  //  BALL COLLECTION", width - 100, 108);
     ctx.restore();
 
+    drawStatsHud(ctx);
     drawGearTrain(ctx);
     drawToothedRack(ctx);
+    drawContainer(ctx);
     drawCarriage(ctx);
     drawClaw(ctx);
+    drawBalls(ctx);
   }
 
   global.GearCatcher = {

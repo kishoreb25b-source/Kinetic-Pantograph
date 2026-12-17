@@ -357,3 +357,14 @@
   - Added smooth delta-time open/close animation (`clawProgress`) toggled by `Space` (with `!event.repeat`) or mouse click, plus a `CLAW: OPEN` / `CLAW: CLOSED` indicator.
   - Preserved all gear train animations and Levels 1–5 unchanged.
 
+## Phase 33: Falling Balls & Catching Gameplay
+- **Status:** Complete
+- **Files Inspected:** `js/gearCatcher.js`, `js/main.js`, `js/renderer.js`
+- **Files Modified:**
+  - `js/gearCatcher.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added periodic falling ball spawning (`SPAWN_INTERVAL = 2.4s`, `MAX_ACTIVE_BALLS = 3`), delta-time falling physics, and missed-ball removal/counting.
+  - Added single-ball claw catching when closed (`!clawOpen && clawProgress <= 0.35`) inside the claw's grasping area (`CLAW_GRASP_Y = 392`).
+  - Added a `DROP BIN` collection container (`x = 760, y = 446`), awarding `100` points per delivered ball and displaying `SCORE`, `DELIVERED`, and `MISSED` on the Canvas.
+
