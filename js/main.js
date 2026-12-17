@@ -19,7 +19,8 @@
     paused: document.getElementById("pauseScreen"),
     stalled: document.getElementById("stallScreen"),
     levelComplete: document.getElementById("levelCompleteScreen"),
-    collision: document.getElementById("collisionScreen")
+    collision: document.getElementById("collisionScreen"),
+    gcEnd: document.getElementById("gearCatcherEndScreen")
   };
   const gameHud = document.getElementById("gameHud");
 
@@ -51,7 +52,9 @@
     levelReplay: document.getElementById("levelReplayBtn"),
     levelMenu: document.getElementById("levelMenuBtn"),
     collisionRetry: document.getElementById("collisionRetryBtn"),
-    collisionMenu: document.getElementById("collisionMenuBtn")
+    collisionMenu: document.getElementById("collisionMenuBtn"),
+    gcEndAction: document.getElementById("gcEndActionBtn"),
+    gcEndMenu: document.getElementById("gcEndMenuBtn")
   };
 
   const hudLevelName = document.getElementById("hudLevelName");
@@ -61,6 +64,9 @@
   const levelCompleteTitle = document.getElementById("levelCompleteTitle");
   const levelCompleteStats = document.getElementById("levelCompleteStats");
   const levelCompleteBest = document.getElementById("levelCompleteBest");
+  const gcEndEyebrow = document.getElementById("gcEndEyebrow");
+  const gcEndTitle = document.getElementById("gcEndTitle");
+  const gcEndStats = document.getElementById("gcEndStats");
   const hudTargetBValue = document.getElementById("hudTargetBValue");
   const hudCompletionValue = document.getElementById("hudCompletionValue");
   const hudMomentumFill = document.getElementById("hudMomentumFill");
@@ -1228,6 +1234,18 @@
         showScreen("menu");
       });
     }
+    if (buttons.gcEndAction) {
+      buttons.gcEndAction.addEventListener("click", function () {
+        playSound("click");
+        launchGearCatcher();
+      });
+    }
+    if (buttons.gcEndMenu) {
+      buttons.gcEndMenu.addEventListener("click", function () {
+        playSound("click");
+        showScreen("menu");
+      });
+    }
     if (tutorialSkipBtn) {
       tutorialSkipBtn.addEventListener("click", function () {
         playSound("click");
@@ -1332,7 +1350,36 @@
 
     if (state.mode === "gearCatcher") {
       if (window.GearCatcher) {
-        window.GearCatcher.update(dt, input);
+        const result = window.GearCatcher.update(dt, input);
+        if (result === "won" || result === "lost") {
+          const stats = window.GearCatcher.getStats();
+          if (result === "won") {
+            if (gcEndEyebrow) gcEndEyebrow.textContent = "OBJECTIVE COMPLETE";
+            if (gcEndTitle) gcEndTitle.textContent = "GEAR CATCHER COMPLETED";
+            if (gcEndStats) {
+              gcEndStats.textContent =
+                "SCORE: " + stats.score + "  //  DELIVERED: " + stats.delivered + "/5";
+            }
+            if (buttons.gcEndAction) buttons.gcEndAction.textContent = "PLAY AGAIN";
+            playSound("levelComplete");
+          } else {
+            if (gcEndEyebrow) gcEndEyebrow.textContent = "MISS LIMIT REACHED";
+            if (gcEndTitle) gcEndTitle.textContent = "GAME OVER";
+            if (gcEndStats) {
+              gcEndStats.textContent =
+                "SCORE: " +
+                stats.score +
+                "  //  DELIVERED: " +
+                stats.delivered +
+                "/5  //  MISSED: " +
+                stats.missed +
+                "/5";
+            }
+            if (buttons.gcEndAction) buttons.gcEndAction.textContent = "TRY AGAIN";
+            playSound("stall");
+          }
+          showScreen("gcEnd");
+        }
       }
       return;
     }

@@ -12,6 +12,8 @@
   const SPAWN_INTERVAL = 2.4;
   const MAX_ACTIVE_BALLS = 3;
   const POINTS_PER_DELIVERY = 100;
+  const DELIVERY_TARGET = 5;
+  const MAX_MISSED = 5;
   const CONTAINER = { x: 760, y: 446, width: 88, height: 46 };
 
   const gcState = {
@@ -29,7 +31,8 @@
     spawnTimer: 1.0,
     score: 0,
     delivered: 0,
-    missed: 0
+    missed: 0,
+    status: "playing"
   };
 
   function reset() {
@@ -48,6 +51,7 @@
     gcState.score = 0;
     gcState.delivered = 0;
     gcState.missed = 0;
+    gcState.status = "playing";
   }
 
   function toggleClaw() {
@@ -55,6 +59,10 @@
   }
 
   function update(dt, input) {
+    if (gcState.status !== "playing") {
+      return gcState.status;
+    }
+
     gcState.precisionMode = Boolean(input && input.precision);
     const speedScale = gcState.precisionMode ? 0.35 : 1;
     const dir = (input.rotateCW ? 1 : 0) - (input.rotateCCW ? 1 : 0);
@@ -142,6 +150,22 @@
         gcState.balls.splice(i, 1);
       }
     }
+
+    if (gcState.delivered >= DELIVERY_TARGET) {
+      gcState.status = "won";
+      gcState.balls = [];
+      gcState.carriedBall = null;
+      return "won";
+    }
+
+    if (gcState.missed >= MAX_MISSED) {
+      gcState.status = "lost";
+      gcState.balls = [];
+      gcState.carriedBall = null;
+      return "lost";
+    }
+
+    return "playing";
   }
 
   function drawToothedRack(ctx) {
@@ -431,9 +455,9 @@
     ctx.textAlign = "left";
     ctx.fillText("SCORE: " + gcState.score, 100, 108);
     ctx.fillStyle = "#7ef0b2";
-    ctx.fillText("DELIVERED: " + gcState.delivered, 200, 108);
+    ctx.fillText("DELIVERED: " + gcState.delivered + "/" + DELIVERY_TARGET, 200, 108);
     ctx.fillStyle = "#e05a5a";
-    ctx.fillText("MISSED: " + gcState.missed, 320, 108);
+    ctx.fillText("MISSED: " + gcState.missed + "/" + MAX_MISSED, 340, 108);
     ctx.restore();
   }
 
@@ -454,9 +478,19 @@
     drawBalls(ctx);
   }
 
+  function getStats() {
+    return {
+      score: gcState.score,
+      delivered: gcState.delivered,
+      missed: gcState.missed,
+      status: gcState.status
+    };
+  }
+
   global.GearCatcher = {
     reset: reset,
     toggleClaw: toggleClaw,
+    getStats: getStats,
     update: update,
     render: render
   };

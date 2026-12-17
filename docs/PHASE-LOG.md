@@ -377,3 +377,15 @@
 - **Bugs Discovered & Fixed:** None found during static inspection; `reset()`, `toggleClaw()`, `update(dt, input)`, `ball.scored` guard, single-ball carry, and `state.mode === "gearCatcher"` isolation are intact.
 - **Remaining Issues:** Interactive browser verification of Gear Catcher gameplay, DROP BIN delivery, and pause/resume remains for manual review.
 
+## Phase 35: Gear Catcher Win & Game Over System
+- **Status:** Complete
+- **Files Modified:**
+  - `js/gearCatcher.js`
+  - `index.html`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added delivery target (`DELIVERY_TARGET = 5`) and miss limit (`MAX_MISSED = 5`) with `DELIVERED: X/5` and `MISSED: Y/5` HUD readouts.
+  - Added `#gearCatcherEndScreen` displaying `GEAR CATCHER COMPLETED` (`PLAY AGAIN` / `MENU`) on 5 deliveries or `GAME OVER` (`TRY AGAIN` / `MENU`) on 5 misses, stopping updates and preventing duplicate triggers.
+  - Preserved Levels 1–5 and all existing progression unchanged.
+
