@@ -592,6 +592,38 @@
         }
       ];
     }
+    if (lvl === 3) {
+      return [
+        {
+          title: "GEAR ROUTING PUZZLE",
+          body: "Perpendicular bevel gears drive the mechanical diverter between LEFT BIN and RIGHT BIN."
+        },
+        {
+          title: "CONTROLS & ROUTING",
+          body: "Press Q / E or Up / Down Arrow (or GEAR < / >) to switch the diverter before each ball arrives."
+        },
+        {
+          title: "WIN & FAILURE",
+          body: "Route 3 balls into each bin to win. 5 missed or misrouted balls ends the round!"
+        }
+      ];
+    }
+    if (lvl === 4) {
+      return [
+        {
+          title: "PRECISION GEAR FACTORY",
+          body: "A horizontal worm gear drives the precision carriage at a 4:1 speed reduction."
+        },
+        {
+          title: "CONTROLS & DROP",
+          body: "Use A / D or Left / Right Arrow to align over CHUTE, then press Space or Click to drop."
+        },
+        {
+          title: "WIN & FAILURE",
+          body: "Deliver 5 objects to win (the chute begins moving after 2 deliveries). 5 misses ends the round!"
+        }
+      ];
+    }
     return GUIDED_TUTORIAL_STEPS;
   }
 

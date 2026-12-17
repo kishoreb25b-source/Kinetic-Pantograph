@@ -19,6 +19,7 @@
     failed: 0,
     score: 0,
     flashTimer: 0,
+    elapsed: 0,
     status: "playing"
   };
 
@@ -32,6 +33,7 @@
     gl4State.failed = 0;
     gl4State.score = 0;
     gl4State.flashTimer = 0;
+    gl4State.elapsed = 0;
     gl4State.status = "playing";
   }
 
@@ -47,10 +49,20 @@
     };
   }
 
+  function getActiveChuteX() {
+    const base = CHUTE_POSITIONS[gl4State.chuteIndex % CHUTE_POSITIONS.length];
+    if (gl4State.delivered >= 2) {
+      return base + Math.sin(gl4State.elapsed * 1.4) * 28;
+    }
+    return base;
+  }
+
   function update(dt, input) {
     if (gl4State.status !== "playing") {
       return gl4State.status;
     }
+
+    gl4State.elapsed += dt;
 
     if (gl4State.flashTimer > 0) {
       gl4State.flashTimer = Math.max(0, gl4State.flashTimer - dt);
@@ -74,7 +86,7 @@
       obj.vy += 320 * dt;
       obj.y += obj.vy * dt;
 
-      const chuteX = CHUTE_POSITIONS[gl4State.chuteIndex % CHUTE_POSITIONS.length];
+      const chuteX = getActiveChuteX();
       if (obj.y >= CHUTE_Y - 6 && obj.y <= CHUTE_Y + 26) {
         if (Math.abs(obj.x - chuteX) <= CHUTE_WIDTH / 2 - 4) {
           gl4State.delivered += 1;
@@ -208,7 +220,7 @@
     }
 
     // Target chute
-    const chuteX = CHUTE_POSITIONS[gl4State.chuteIndex % CHUTE_POSITIONS.length];
+    const chuteX = getActiveChuteX();
     const chuteLeft = chuteX - CHUTE_WIDTH / 2;
     ctx.save();
     ctx.fillStyle = gl4State.flashTimer > 0 ? "rgba(42, 92, 66, 0.9)" : "rgba(24, 38, 52, 0.9)";

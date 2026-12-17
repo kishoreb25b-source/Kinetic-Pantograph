@@ -520,3 +520,14 @@
   - Added 3-overheat failure condition (`MAX_OVERHEATS = 3`) and `GEAR FAILURE` end screen to Level 1 (`Gear Power Puzzle`).
   - Added level-specific animated Canvas tutorials (`renderTutorialDemo`) and step instructions (`getTutorialStepsForLevel`) for Level 1 (3-gear spur transmission) and Level 2 (vertical rack-and-pinion lift & claw).
 
+## Redesign Phase 3: Level 3 & Level 4 Redesign + Tutorials
+- **Status:** Complete
+- **Files Modified:**
+  - `js/gearLevel4.js`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added progressive moving-chute difficulty to Level 4 (`Precision Gear Factory`) after 2 deliveries (`getActiveChuteX`).
+  - Added level-specific 3-step tutorials (`getTutorialStepsForLevel`) for Level 3 (`Gear Routing Puzzle`) and Level 4 (`Precision Gear Factory`).
+  - Preserved Levels 1–2, Level 5, Gear Catcher, and `localStorage` progression unchanged.
+
