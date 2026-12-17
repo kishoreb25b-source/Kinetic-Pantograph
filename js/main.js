@@ -145,7 +145,7 @@
   ];
 
   const TARGET_SAMPLE_COUNT = 24;
-  const TARGET_TOLERANCE_SQ = 26 * 26;
+  const TARGET_TOLERANCE_SQ = 14 * 14;
   const COMPLETION_THRESHOLD = 85;
   const GEAR_RATIO = -12 / 18;
   const MOMENTUM_GAIN_RATE = 44;
