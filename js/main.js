@@ -107,8 +107,8 @@
       objective: "Use the worm gear (A/D or Q/E) to align the carriage and press Space/Click to drop 5 objects."
     },
     5: {
-      title: "Level 5 – Master Gearworks",
-      objective: "Complete all 4 mechanical stages: Spur, Lift, Bevel Diverter, and Worm Precision."
+      title: "Level 5 – Master Mechanical Escape",
+      objective: "Complete all 5 mechanical stages including the combined Master Mechanism!"
     }
   };
 
@@ -621,6 +621,22 @@
         {
           title: "WIN & FAILURE",
           body: "Deliver 5 objects to win (the chute begins moving after 2 deliveries). 5 misses ends the round!"
+        }
+      ];
+    }
+    if (lvl === 5) {
+      return [
+        {
+          title: "MASTER MECHANICAL ESCAPE",
+          body: "Complete 5 sequential stages: Spur Power, Crane Rescue, Bevel Routing, Worm Precision, and Master Mechanism."
+        },
+        {
+          title: "STAGE 5 COMBINED CONTROLS",
+          body: "In Stage 5, press E / Down to arm the bevel diverter, then use A / D + Space / Click to drop the object."
+        },
+        {
+          title: "CAMPAIGN VICTORY",
+          body: "Finish all 5 stages to achieve CAMPAIGN COMPLETE! Click START LEVEL to begin!"
         }
       ];
     }
@@ -1311,7 +1327,12 @@
     if (buttons.gcEndAction) {
       buttons.gcEndAction.addEventListener("click", function () {
         playSound("click");
-        launchGearCatcher();
+        if (state.mode === "gearCatcher") {
+          launchGearCatcher();
+        } else {
+          resetGameplaySession();
+          showScreen("game");
+        }
       });
     }
     if (buttons.gcEndMenu) {

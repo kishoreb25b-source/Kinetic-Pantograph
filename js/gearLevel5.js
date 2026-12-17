@@ -2,10 +2,11 @@
   "use strict";
 
   const STAGE_NAMES = [
-    "STAGE 1/4 // POWER TRANSMISSION",
-    "STAGE 2/4 // MECHANICAL LIFT",
-    "STAGE 3/4 // DIRECTION CONTROLLER",
-    "STAGE 4/4 // PRECISION DELIVERY"
+    "STAGE 1/5 // POWER THE MACHINE",
+    "STAGE 2/5 // RESCUE THE CARGO",
+    "STAGE 3/5 // CHOOSE THE CORRECT ROUTE",
+    "STAGE 4/5 // PRECISION DELIVERY",
+    "STAGE 5/5 // MASTER MECHANISM (Q/E + SPACE)"
   ];
 
   const gl5State = {
@@ -13,6 +14,7 @@
     score: 0,
     stageFlashTimer: 0,
     lastCompletedStage: 0,
+    stage5DiverterSet: false,
     status: "playing"
   };
 
@@ -20,7 +22,7 @@
     if (idx === 0 && global.GearLevel1) global.GearLevel1.reset();
     else if (idx === 1 && global.GearLevel2) global.GearLevel2.reset();
     else if (idx === 2 && global.GearLevel3) global.GearLevel3.reset();
-    else if (idx === 3 && global.GearLevel4) global.GearLevel4.reset();
+    else if ((idx === 3 || idx === 4) && global.GearLevel4) global.GearLevel4.reset();
   }
 
   function reset() {
@@ -28,6 +30,7 @@
     gl5State.score = 0;
     gl5State.stageFlashTimer = 0;
     gl5State.lastCompletedStage = 0;
+    gl5State.stage5DiverterSet = false;
     gl5State.status = "playing";
     resetStageModule(0);
   }
@@ -38,12 +41,19 @@
       global.GearLevel2.toggleClaw();
     } else if (gl5State.stageIndex === 3 && global.GearLevel4) {
       global.GearLevel4.releaseObject();
+    } else if (gl5State.stageIndex === 4 && global.GearLevel4) {
+      if (gl5State.stage5DiverterSet) {
+        global.GearLevel4.releaseObject();
+      }
     }
   }
 
   function setDiverter(dir) {
-    if (gl5State.status === "playing" && gl5State.stageIndex === 2 && global.GearLevel3) {
+    if (gl5State.status !== "playing") return;
+    if (gl5State.stageIndex === 2 && global.GearLevel3) {
       global.GearLevel3.setDiverter(dir);
+    } else if (gl5State.stageIndex === 4 && dir > 0) {
+      gl5State.stage5DiverterSet = true;
     }
   }
 
@@ -51,7 +61,7 @@
     gl5State.score += 250;
     gl5State.lastCompletedStage = gl5State.stageIndex + 1;
     gl5State.stageFlashTimer = 0.9;
-    if (gl5State.stageIndex < 3) {
+    if (gl5State.stageIndex < 4) {
       gl5State.stageIndex += 1;
       resetStageModule(gl5State.stageIndex);
       return "stage";
@@ -89,7 +99,7 @@
         gl5State.status = "lost";
         return "lost";
       }
-    } else if (idx === 3 && global.GearLevel4) {
+    } else if ((idx === 3 || idx === 4) && global.GearLevel4) {
       const res = global.GearLevel4.update(dt, input);
       const st = global.GearLevel4.getStats();
       if (st.delivered >= 1 || res === "won") return advanceStage();
@@ -107,7 +117,22 @@
     if (idx === 0 && global.GearLevel1) global.GearLevel1.render(ctx, width, height);
     else if (idx === 1 && global.GearLevel2) global.GearLevel2.render(ctx, width, height);
     else if (idx === 2 && global.GearLevel3) global.GearLevel3.render(ctx, width, height);
-    else if (idx === 3 && global.GearLevel4) global.GearLevel4.render(ctx, width, height);
+    else if ((idx === 3 || idx === 4) && global.GearLevel4) global.GearLevel4.render(ctx, width, height);
+
+    if (idx === 4) {
+      ctx.save();
+      ctx.fillStyle = gl5State.stage5DiverterSet ? "#4cd98c" : "#f0b35e";
+      ctx.font = "700 11px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        gl5State.stage5DiverterSet
+          ? "STEP 1 COMPLETE: DIVERTER ARMED — ALIGN & DROP!"
+          : "STEP 1: PRESS E / DOWN TO ARM BEVEL DIVERTER",
+        width / 2,
+        312
+      );
+      ctx.restore();
+    }
 
     // Master Gearworks stage banner
     ctx.save();

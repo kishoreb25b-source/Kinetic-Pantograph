@@ -531,3 +531,13 @@
   - Added level-specific 3-step tutorials (`getTutorialStepsForLevel`) for Level 3 (`Gear Routing Puzzle`) and Level 4 (`Precision Gear Factory`).
   - Preserved Levels 1–2, Level 5, Gear Catcher, and `localStorage` progression unchanged.
 
+## Redesign Phase 4: Level 5 Master Mechanical Escape + Campaign Integration
+- **Status:** Complete
+- **Files Modified:**
+  - `js/gearLevel5.js`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Upgraded Level 5 (`05 // MASTER GEARWORKS`) to 5 sequential stages, adding Stage 5 (`Master Mechanism`) which combines bevel-diverter arming (`E` / `Down`) with worm-gear precision delivery (`A`/`D` + `Space`/Click).
+  - Added Level 5's 3-step tutorial in `getTutorialStepsForLevel(5)` and preserved full campaign progression, `bestScores[5]`, and Gear Catcher mode.
+
