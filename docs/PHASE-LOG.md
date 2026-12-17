@@ -346,3 +346,14 @@
   - Added Spur Gear pair (opposite rotation at 10:16 ratio), Bevel Gear pair (90-degree shaft transfer with output indicator), and Worm Gear system (slower `0.25x` wheel rotation) to `js/gearCatcher.js`.
   - Connected all three gear structures to player input while preserving the rack-and-pinion carriage.
 
+## Phase 32: Mechanical Claw System
+- **Status:** Complete
+- **Files Modified:**
+  - `js/gearCatcher.js`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added an articulated two-finger mechanical claw (`drawClaw`) attached below the moving carriage via a vertical linkage shaft.
+  - Added smooth delta-time open/close animation (`clawProgress`) toggled by `Space` (with `!event.repeat`) or mouse click, plus a `CLAW: OPEN` / `CLAW: CLOSED` indicator.
+  - Preserved all gear train animations and Levels 1–5 unchanged.
+

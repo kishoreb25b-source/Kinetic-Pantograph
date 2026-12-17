@@ -1249,6 +1249,14 @@
       if (state.screen !== "game" || state.isStalled || state.isCollided) {
         return;
       }
+      if (state.mode === "gearCatcher" && event.code === "Space") {
+        event.preventDefault();
+        if (!event.repeat && window.GearCatcher) {
+          window.GearCatcher.toggleClaw();
+          playSound("click");
+        }
+        return;
+      }
       if (event.code === "KeyQ" || event.code === "ArrowUp") {
         state.gearShift = -1;
         playSound("click");
@@ -1286,6 +1294,13 @@
 
     canvas.addEventListener("mousedown", function (event) {
       if (state.screen !== "game" || state.isStalled || state.isCollided) {
+        return;
+      }
+      if (state.mode === "gearCatcher") {
+        if (window.GearCatcher) {
+          window.GearCatcher.toggleClaw();
+          playSound("click");
+        }
         return;
       }
       input.isDragging = true;

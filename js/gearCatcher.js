@@ -14,7 +14,9 @@
     spur2Angle: 0,
     bevelAngle: 0,
     wormWheelAngle: 0,
-    precisionMode: false
+    precisionMode: false,
+    clawOpen: true,
+    clawProgress: 1
   };
 
   function reset() {
@@ -25,6 +27,12 @@
     gcState.bevelAngle = 0;
     gcState.wormWheelAngle = 0;
     gcState.precisionMode = false;
+    gcState.clawOpen = true;
+    gcState.clawProgress = 1;
+  }
+
+  function toggleClaw() {
+    gcState.clawOpen = !gcState.clawOpen;
   }
 
   function update(dt, input) {
@@ -39,6 +47,13 @@
       gcState.spur2Angle = -gcState.spur1Angle * (10 / 16);
       gcState.bevelAngle = gcState.spur1Angle;
       gcState.wormWheelAngle = gcState.spur1Angle * 0.25;
+    }
+
+    const target = gcState.clawOpen ? 1 : 0;
+    if (gcState.clawProgress < target) {
+      gcState.clawProgress = Math.min(target, gcState.clawProgress + dt * 7);
+    } else if (gcState.clawProgress > target) {
+      gcState.clawProgress = Math.max(target, gcState.clawProgress - dt * 7);
     }
   }
 
@@ -238,6 +253,53 @@
     ctx.restore();
   }
 
+  function drawClaw(ctx) {
+    const cx = gcState.carriageX;
+    const shaftTopY = RACK_Y + 14;
+    const hubY = shaftTopY + 26;
+    const spread = 8 + gcState.clawProgress * 18;
+
+    ctx.save();
+    // Vertical linkage shaft
+    ctx.strokeStyle = "#5d7a99";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(cx, shaftTopY);
+    ctx.lineTo(cx, hubY);
+    ctx.stroke();
+
+    // Left & right claw fingers
+    ctx.strokeStyle = "#9ec5eb";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    ctx.beginPath();
+    ctx.moveTo(cx, hubY);
+    ctx.lineTo(cx - spread, hubY + 22);
+    ctx.lineTo(cx - spread * 0.45, hubY + 40);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(cx, hubY);
+    ctx.lineTo(cx + spread, hubY + 22);
+    ctx.lineTo(cx + spread * 0.45, hubY + 40);
+    ctx.stroke();
+
+    // Claw pivot hub
+    ctx.fillStyle = "#e6edf5";
+    ctx.beginPath();
+    ctx.arc(cx, hubY, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Status indicator
+    ctx.fillStyle = gcState.clawOpen ? "#4cd98c" : "#f0b35e";
+    ctx.font = "700 10px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(gcState.clawOpen ? "CLAW: OPEN" : "CLAW: CLOSED", cx, hubY + 56);
+    ctx.restore();
+  }
+
   function render(ctx, width) {
     ctx.save();
     ctx.fillStyle = "#7f93a8";
@@ -249,10 +311,12 @@
     drawGearTrain(ctx);
     drawToothedRack(ctx);
     drawCarriage(ctx);
+    drawClaw(ctx);
   }
 
   global.GearCatcher = {
     reset: reset,
+    toggleClaw: toggleClaw,
     update: update,
     render: render
   };
