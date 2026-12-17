@@ -412,3 +412,16 @@
   - Added `TRANSMISSION CHARGE` (0–100%) and `GEAR HEAT` (0–100% with temporary overheat cooldown) driven by `A`/`D` or `Left`/`Right` Arrow.
   - Reaching 100% charge completes Level 1, unlocks Level 2, saves `bestScores[1]`, and preserves Levels 2–5 and Gear Catcher.
 
+## Phase 39: New Level 2 – Mechanical Lift
+- **Status:** Complete
+- **Files Created / Modified:**
+  - `js/gearLevel2.js` (created)
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Replaced Level 2's old Pantograph gameplay with `js/gearLevel2.js` (`02 // MECHANICAL LIFT`): a rotating pinion gear driving a vertical toothed rack lift carriage with guide rails and an articulated two-finger claw.
+  - Added falling balls, claw catching (`Space` or click), and `DROP BIN` delivery (`5` deliveries to win and unlock Level 3, `5` misses for Game Over).
+  - Preserved Level 1 Gear Transmission, Levels 3–5, and Gear Catcher mode unchanged.
+

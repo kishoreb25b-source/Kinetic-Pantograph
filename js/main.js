@@ -94,8 +94,8 @@
       objective: "Rotate the input spur gear (A/D or Left/Right) to reach 100% charge without overheating."
     },
     2: {
-      title: "Level 2 – Neon Gearworks",
-      objective: "Complete dual targets and avoid moving gears."
+      title: "Level 2 – Mechanical Lift",
+      objective: "Move the vertical rack-and-pinion lift (A/D) and press Space/Click to catch and deliver 5 balls."
     },
     3: {
       title: "Level 3 – Furnace Core",
@@ -187,7 +187,7 @@
     },
     {
       id: 2,
-      name: "02 // DUAL TARGET CHALLENGE",
+      name: "02 // MECHANICAL LIFT",
       theme: "workshop",
       targetShape: "ring",
       targetOffsetX: 54,
@@ -953,6 +953,8 @@
     }
     if (state.currentLevel === 1 && window.GearLevel1) {
       window.GearLevel1.reset();
+    } else if (state.currentLevel === 2 && window.GearLevel2) {
+      window.GearLevel2.reset();
     }
     updateRulesPanelLevelInfo();
     updateTargetCoverage();
@@ -1278,6 +1280,14 @@
         }
         return;
       }
+      if (state.mode === "pantograph" && state.currentLevel === 2 && event.code === "Space") {
+        event.preventDefault();
+        if (!event.repeat && window.GearLevel2) {
+          window.GearLevel2.toggleClaw();
+          playSound("click");
+        }
+        return;
+      }
       if (event.code === "KeyQ" || event.code === "ArrowUp") {
         state.gearShift = -1;
         playSound("click");
@@ -1320,6 +1330,13 @@
       if (state.mode === "gearCatcher") {
         if (window.GearCatcher) {
           window.GearCatcher.toggleClaw();
+          playSound("click");
+        }
+        return;
+      }
+      if (state.mode === "pantograph" && state.currentLevel === 2) {
+        if (window.GearLevel2) {
+          window.GearLevel2.toggleClaw();
           playSound("click");
         }
         return;
@@ -1417,6 +1434,49 @@
       }
       return;
     }
+
+    if (state.mode === "pantograph" && state.currentLevel === 2 && window.GearLevel2) {
+      state.elapsedTime += dt;
+      updateTimerHud();
+      const res = window.GearLevel2.update(dt, input);
+      const stats = window.GearLevel2.getStats();
+      state.score = stats.score;
+      updateScoreHud();
+      if (res === "won") {
+        playSound("levelComplete");
+        if (state.unlockedLevel < 3) {
+          state.unlockedLevel = 3;
+        }
+        if (state.score > (state.bestScores[2] || 0)) {
+          state.bestScores[2] = state.score;
+        }
+        saveProgress();
+        updateMenuUnlockUi();
+        if (buttons.nextLevel) buttons.nextLevel.hidden = false;
+        if (levelCompleteTitle) levelCompleteTitle.textContent = "LEVEL COMPLETE";
+        if (levelCompleteStats) {
+          levelCompleteStats.textContent =
+            "SCORE: " + state.score + "  //  DELIVERED: " + stats.delivered + "/5";
+        }
+        if (levelCompleteBest) {
+          levelCompleteBest.textContent = "BEST SCORE (LVL 2): " + (state.bestScores[2] || 0);
+        }
+        showScreen("levelComplete");
+      } else if (res === "lost") {
+        playSound("stall");
+        if (gcEndEyebrow) gcEndEyebrow.textContent = "MISS LIMIT REACHED";
+        if (gcEndTitle) gcEndTitle.textContent = "GAME OVER";
+        if (gcEndStats) {
+          gcEndStats.textContent =
+            "SCORE: " + stats.score + "  //  DELIVERED: " + stats.delivered + "/5  //  MISSED: " + stats.missed + "/5";
+        }
+        if (buttons.gcEndAction) buttons.gcEndAction.textContent = "TRY AGAIN";
+        showScreen("gcEnd");
+      }
+      return;
+    }
+
+    if (state.stageFlashTimer > 0) {
       state.stageFlashTimer = Math.max(0, state.stageFlashTimer - dt);
     }
 
