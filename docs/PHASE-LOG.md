@@ -337,3 +337,12 @@
   - Verified `GEAR CATCHER // RACK & PINION` (`#playGearCatcherLevelBtn`) is present in `#levelsScreen` alongside `LEVEL 1 // DRAFTING BAY`.
   - Confirmed clicking it calls `launchGearCatcher()`, while Levels 1–5, the Main Menu `GEAR CATCHER` button, and `MENU` return navigation remain intact.
 
+## Phase 31: Gear Train & Mechanical Transmission
+- **Status:** Complete
+- **Files Modified:**
+  - `js/gearCatcher.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added Spur Gear pair (opposite rotation at 10:16 ratio), Bevel Gear pair (90-degree shaft transfer with output indicator), and Worm Gear system (slower `0.25x` wheel rotation) to `js/gearCatcher.js`.
+  - Connected all three gear structures to player input while preserving the rack-and-pinion carriage.
+

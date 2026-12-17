@@ -9,20 +9,36 @@
 
   const gcState = {
     carriageX: 480,
-    pinionAngle: 0
+    pinionAngle: 0,
+    spur1Angle: 0,
+    spur2Angle: 0,
+    bevelAngle: 0,
+    wormWheelAngle: 0,
+    precisionMode: false
   };
 
   function reset() {
     gcState.carriageX = 480;
     gcState.pinionAngle = 0;
+    gcState.spur1Angle = 0;
+    gcState.spur2Angle = 0;
+    gcState.bevelAngle = 0;
+    gcState.wormWheelAngle = 0;
+    gcState.precisionMode = false;
   }
 
   function update(dt, input) {
+    gcState.precisionMode = Boolean(input && input.precision);
+    const speedScale = gcState.precisionMode ? 0.35 : 1;
     const dir = (input.rotateCW ? 1 : 0) - (input.rotateCCW ? 1 : 0);
     if (dir !== 0) {
-      const nextX = gcState.carriageX + dir * CARRIAGE_SPEED * dt;
+      const nextX = gcState.carriageX + dir * CARRIAGE_SPEED * speedScale * dt;
       gcState.carriageX = Math.min(RACK_MAX_X, Math.max(RACK_MIN_X, nextX));
       gcState.pinionAngle = (gcState.carriageX - 480) / PINION_RADIUS;
+      gcState.spur1Angle = gcState.pinionAngle;
+      gcState.spur2Angle = -gcState.spur1Angle * (10 / 16);
+      gcState.bevelAngle = gcState.spur1Angle;
+      gcState.wormWheelAngle = gcState.spur1Angle * 0.25;
     }
   }
 
@@ -103,14 +119,134 @@
     drawPinionGear(ctx, cx, cy, gcState.pinionAngle);
   }
 
+  function drawSpurGear(ctx, cx, cy, outerR, innerR, teeth, angle, strokeColor) {
+    const step = (Math.PI * 2) / teeth;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.fillStyle = "rgba(38, 54, 74, 0.95)";
+    ctx.strokeStyle = strokeColor || "#9ec5eb";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    for (let i = 0; i < teeth; i++) {
+      const a0 = i * step;
+      const a1 = a0 + step * 0.25;
+      const a2 = a0 + step * 0.5;
+      const a3 = a0 + step * 0.75;
+      if (i === 0) {
+        ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+      } else {
+        ctx.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+      }
+      ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+      ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+      ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+    ctx.fillStyle = "#e6edf5";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGearTrain(ctx) {
+    // 1. Spur Gear Pair (left)
+    drawSpurGear(ctx, 210, 185, 22, 16, 10, gcState.spur1Angle, "#7ea8d4");
+    drawSpurGear(ctx, 260, 185, 32, 25, 16, gcState.spur2Angle, "#9ec5eb");
+
+    // 2. Bevel Gear Pair (center - 90-degree transfer)
+    ctx.save();
+    ctx.strokeStyle = "#5d7a99";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(430, 185);
+    ctx.lineTo(480, 185);
+    ctx.lineTo(480, 232);
+    ctx.stroke();
+
+    // Horizontal bevel cone + vertical bevel cone
+    ctx.fillStyle = "#2b3b4e";
+    ctx.strokeStyle = "#9ec5eb";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(454, 170);
+    ctx.lineTo(474, 178);
+    ctx.lineTo(474, 192);
+    ctx.lineTo(454, 200);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(465, 205);
+    ctx.lineTo(495, 205);
+    ctx.lineTo(487, 190);
+    ctx.lineTo(473, 190);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Output indicator
+    const indX = 480 + Math.cos(gcState.bevelAngle) * 12;
+    const indY = 232 + Math.sin(gcState.bevelAngle) * 12;
+    ctx.strokeStyle = "#f0b35e";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(480, 232);
+    ctx.lineTo(indX, indY);
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Worm Gear System (right - slow precision)
+    ctx.save();
+    ctx.fillStyle = "#273342";
+    ctx.strokeStyle = gcState.precisionMode ? "#4cd98c" : "#7ea8d4";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(675, 146, 54, 14);
+    ctx.strokeRect(675, 146, 54, 14);
+    for (let x = 681; x < 726; x += 9) {
+      ctx.beginPath();
+      ctx.moveTo(x, 146);
+      ctx.lineTo(x + 4, 160);
+      ctx.stroke();
+    }
+    ctx.restore();
+    drawSpurGear(
+      ctx,
+      702,
+      192,
+      26,
+      20,
+      14,
+      gcState.wormWheelAngle,
+      gcState.precisionMode ? "#4cd98c" : "#f0b35e"
+    );
+
+    // Labels
+    ctx.save();
+    ctx.fillStyle = "#7f93a8";
+    ctx.font = "600 10px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("SPUR GEARS", 235, 236);
+    ctx.fillText("BEVEL (90°)", 480, 254);
+    ctx.fillText(gcState.precisionMode ? "WORM (PRECISION)" : "WORM GEAR", 702, 236);
+    ctx.restore();
+  }
+
   function render(ctx, width) {
     ctx.save();
     ctx.fillStyle = "#7f93a8";
     ctx.font = "600 12px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("GEAR CATCHER  //  RACK & PINION CARRIAGE", width / 2, 108);
+    ctx.fillText("GEAR CATCHER  //  RACK & PINION + GEAR TRAIN", width / 2, 108);
     ctx.restore();
 
+    drawGearTrain(ctx);
     drawToothedRack(ctx);
     drawCarriage(ctx);
   }
