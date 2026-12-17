@@ -75,6 +75,7 @@
           y: 92,
           radius: 11,
           state: "falling",
+          wasCaught: false,
           scored: false
         });
       }
@@ -103,6 +104,7 @@
         const dy = ball.y - clawY;
         if (dx * dx + dy * dy <= 20 * 20) {
           ball.state = "carried";
+          ball.wasCaught = true;
           gl2State.carriedBall = ball;
           continue;
         }
@@ -110,6 +112,7 @@
 
       if (
         !ball.scored &&
+        ball.wasCaught &&
         Math.abs(ball.x - DROP_BIN.x) <= DROP_BIN.width / 2 - 6 &&
         ball.y >= DROP_BIN.y - 6 &&
         ball.y <= DROP_BIN.y + 24
