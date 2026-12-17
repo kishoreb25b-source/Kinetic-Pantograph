@@ -32,6 +32,7 @@
     score: 0,
     delivered: 0,
     missed: 0,
+    deliveryFlashTimer: 0,
     status: "playing"
   };
 
@@ -51,6 +52,7 @@
     gcState.score = 0;
     gcState.delivered = 0;
     gcState.missed = 0;
+    gcState.deliveryFlashTimer = 0;
     gcState.status = "playing";
   }
 
@@ -61,6 +63,10 @@
   function update(dt, input) {
     if (gcState.status !== "playing") {
       return gcState.status;
+    }
+
+    if (gcState.deliveryFlashTimer > 0) {
+      gcState.deliveryFlashTimer = Math.max(0, gcState.deliveryFlashTimer - dt);
     }
 
     gcState.precisionMode = Boolean(input && input.precision);
@@ -140,6 +146,7 @@
         ball.scored = true;
         gcState.delivered += 1;
         gcState.score += POINTS_PER_DELIVERY;
+        gcState.deliveryFlashTimer = 0.45;
         gcState.balls.splice(i, 1);
         continue;
       }
@@ -414,10 +421,11 @@
   function drawContainer(ctx) {
     const left = CONTAINER.x - CONTAINER.width / 2;
     const top = CONTAINER.y;
+    const isFlashing = gcState.deliveryFlashTimer > 0;
     ctx.save();
-    ctx.fillStyle = "rgba(24, 38, 52, 0.9)";
-    ctx.strokeStyle = "#4cd98c";
-    ctx.lineWidth = 2;
+    ctx.fillStyle = isFlashing ? "rgba(42, 92, 66, 0.92)" : "rgba(24, 38, 52, 0.9)";
+    ctx.strokeStyle = isFlashing ? "#7ef0b2" : "#4cd98c";
+    ctx.lineWidth = isFlashing ? 3 : 2;
     ctx.beginPath();
     ctx.moveTo(left, top);
     ctx.lineTo(left + 8, top + CONTAINER.height);
@@ -429,7 +437,7 @@
     ctx.fillStyle = "#7ef0b2";
     ctx.font = "700 10px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("DROP BIN", CONTAINER.x, top + CONTAINER.height / 2 + 4);
+    ctx.fillText(isFlashing ? "+100" : "DROP BIN", CONTAINER.x, top + CONTAINER.height / 2 + 4);
     ctx.restore();
   }
 
@@ -437,7 +445,22 @@
     for (let i = 0; i < gcState.balls.length; i++) {
       const b = gcState.balls[i];
       ctx.save();
-      ctx.fillStyle = b.state === "carried" ? "#f0b35e" : "#7ea8d4";
+      const grad = ctx.createRadialGradient(
+        b.x - b.radius * 0.35,
+        b.y - b.radius * 0.35,
+        1,
+        b.x,
+        b.y,
+        b.radius
+      );
+      if (b.state === "carried") {
+        grad.addColorStop(0, "#ffe4b5");
+        grad.addColorStop(1, "#d98a2b");
+      } else {
+        grad.addColorStop(0, "#d8ecff");
+        grad.addColorStop(1, "#4b7aa8");
+      }
+      ctx.fillStyle = grad;
       ctx.strokeStyle = "#e6edf5";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -450,14 +473,20 @@
 
   function drawStatsHud(ctx) {
     ctx.save();
+    ctx.fillStyle = "rgba(15, 20, 27, 0.85)";
+    ctx.strokeStyle = "#2e3a48";
+    ctx.lineWidth = 1;
+    ctx.fillRect(92, 92, 345, 24);
+    ctx.strokeRect(92, 92, 345, 24);
+
     ctx.fillStyle = "#e6edf5";
     ctx.font = "700 12px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText("SCORE: " + gcState.score, 100, 108);
+    ctx.fillText("SCORE: " + gcState.score, 102, 108);
     ctx.fillStyle = "#7ef0b2";
-    ctx.fillText("DELIVERED: " + gcState.delivered + "/" + DELIVERY_TARGET, 200, 108);
+    ctx.fillText("DELIVERED: " + gcState.delivered + "/" + DELIVERY_TARGET, 198, 108);
     ctx.fillStyle = "#e05a5a";
-    ctx.fillText("MISSED: " + gcState.missed + "/" + MAX_MISSED, 340, 108);
+    ctx.fillText("MISSED: " + gcState.missed + "/" + MAX_MISSED, 336, 108);
     ctx.restore();
   }
 

@@ -389,3 +389,13 @@
   - Added `#gearCatcherEndScreen` displaying `GEAR CATCHER COMPLETED` (`PLAY AGAIN` / `MENU`) on 5 deliveries or `GAME OVER` (`TRY AGAIN` / `MENU`) on 5 misses, stopping updates and preventing duplicate triggers.
   - Preserved Levels 1–5 and all existing progression unchanged.
 
+## Phase 36: Gear Catcher Visual Polish
+- **Status:** Complete
+- **Files Modified:**
+  - `js/gearCatcher.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added radial gradient shading/highlights to falling and carried balls.
+  - Added a `deliveryFlashTimer` visual flash (`+100`) on `DROP BIN` upon successful delivery and a dark pill backdrop behind `SCORE`, `DELIVERED`, and `MISSED`.
+  - Preserved all gameplay logic, scoring, collision detection, and Levels 1–5 unchanged.
+
