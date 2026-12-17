@@ -22,13 +22,28 @@
           <div class="divider" aria-hidden="true"></div>
           <nav class="menu-actions" aria-label="Primary Navigation">
             <button id="playBtn" class="mech-btn mech-btn--primary" type="button">PLAY</button>
-            <button id="playLevel2Btn" class="mech-btn" type="button" hidden>PLAY LEVEL 2</button>
-            <button id="playLevel3Btn" class="mech-btn" type="button" hidden>PLAY LEVEL 3</button>
-            <button id="playLevel4Btn" class="mech-btn" type="button" hidden>PLAY LEVEL 4</button>
-            <button id="playLevel5Btn" class="mech-btn" type="button" hidden>PLAY LEVEL 5</button>
+            <button id="levelsBtn" class="mech-btn" type="button">LEVELS</button>
             <button id="howToPlayBtn" class="mech-btn" type="button">HOW TO PLAY</button>
             <button id="settingsBtn" class="mech-btn" type="button">SETTINGS</button>
           </nav>
+        </div>
+      </section>
+
+      <section id="levelsScreen" class="overlay-screen" aria-label="Level Selection" hidden>
+        <div class="panel info-panel">
+          <p class="eyebrow">SELECT SECTOR</p>
+          <h2 class="panel-title">LEVELS</h2>
+          <div class="divider" aria-hidden="true"></div>
+          <nav class="menu-actions" aria-label="Level Selection">
+            <button id="playLevel1Btn" class="mech-btn mech-btn--primary" type="button">LEVEL 1 // DRAFTING BAY</button>
+            <button id="playLevel2Btn" class="mech-btn" type="button" hidden>LEVEL 2 // DUAL TARGET CHALLENGE</button>
+            <button id="playLevel3Btn" class="mech-btn" type="button" hidden>LEVEL 3 // FURNACE CORE</button>
+            <button id="playLevel4Btn" class="mech-btn" type="button" hidden>LEVEL 4 // STORM CIRCUIT</button>
+            <button id="playLevel5Btn" class="mech-btn" type="button" hidden>LEVEL 5 // MASTER PANTOGRAPH</button>
+          </nav>
+          <div class="panel-footer">
+            <button id="levelsBackBtn" class="mech-btn" type="button">BACK</button>
+          </div>
         </div>
       </section>
 
@@ -114,6 +129,9 @@
           </div>
         </div>
         <div class="hud-actions">
+          <button id="gearLeftBtn" class="mech-btn mech-btn--compact" type="button">GEAR &lt;</button>
+          <button id="gearRightBtn" class="mech-btn mech-btn--compact" type="button">GEAR &gt;</button>
+          <button id="autoPlayBtn" class="mech-btn mech-btn--compact" type="button">AUTO: OFF</button>
           <button id="pauseBtn" class="mech-btn mech-btn--compact" type="button">PAUSE</button>
           <button id="gameBackBtn" class="mech-btn mech-btn--compact" type="button">MENU</button>
         </div>

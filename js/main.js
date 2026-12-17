@@ -13,6 +13,7 @@
 
   const screens = {
     menu: document.getElementById("menuScreen"),
+    levels: document.getElementById("levelsScreen"),
     howToPlay: document.getElementById("howToPlayScreen"),
     settings: document.getElementById("settingsScreen"),
     paused: document.getElementById("pauseScreen"),
@@ -24,6 +25,9 @@
 
   const buttons = {
     play: document.getElementById("playBtn"),
+    levels: document.getElementById("levelsBtn"),
+    levelsBack: document.getElementById("levelsBackBtn"),
+    playLevel1: document.getElementById("playLevel1Btn"),
     playLevel2: document.getElementById("playLevel2Btn"),
     playLevel3: document.getElementById("playLevel3Btn"),
     playLevel4: document.getElementById("playLevel4Btn"),
@@ -33,6 +37,9 @@
     howToPlayBack: document.getElementById("howToPlayBackBtn"),
     settingsBack: document.getElementById("settingsBackBtn"),
     pause: document.getElementById("pauseBtn"),
+    gearLeft: document.getElementById("gearLeftBtn"),
+    gearRight: document.getElementById("gearRightBtn"),
+    autoPlay: document.getElementById("autoPlayBtn"),
     gameBack: document.getElementById("gameBackBtn"),
     resume: document.getElementById("resumeBtn"),
     pauseMenu: document.getElementById("pauseMenuBtn"),
@@ -138,11 +145,11 @@
   ];
 
   const TARGET_SAMPLE_COUNT = 24;
-  const TARGET_TOLERANCE_SQ = 18 * 18;
-  const COMPLETION_THRESHOLD = 90;
+  const TARGET_TOLERANCE_SQ = 26 * 26;
+  const COMPLETION_THRESHOLD = 85;
   const GEAR_RATIO = -12 / 18;
-  const MOMENTUM_GAIN_RATE = 42;
-  const MOMENTUM_DECAY_RATE = 18;
+  const MOMENTUM_GAIN_RATE = 44;
+  const MOMENTUM_DECAY_RATE = 14;
   const WIND_GUST_DURATION = 3.5;
   const WIND_LULL_DURATION = 4.5;
   const WIND_GUST_TARGET = 80;
@@ -294,6 +301,8 @@
     prevCrankAngle: 0,
     secondaryGearAngle: 0,
     crankSpeed: 2.4,
+    autoPlay: false,
+    gearShift: -1,
     momentum: 35,
     isStalled: false,
     isCollided: false,
@@ -387,8 +396,13 @@
     const boardH = canvas.height - boardY - 38;
     const pad = 12;
 
-    const rawX = cx + Math.cos(angle) * 76;
-    const rawY = cy + 96 + Math.sin(angle) * 44;
+    const cfg = getLevelConfig();
+    const targetOffsetX = cfg.targetOffsetX || 42;
+    const targetRadius = cfg.targetRadius || 34;
+    const shiftX = state.gearShift * targetOffsetX;
+
+    const rawX = cx + shiftX + Math.cos(angle) * targetRadius;
+    const rawY = cy + 96 + Math.sin(angle) * targetRadius;
 
     return {
       x: Math.min(Math.max(rawX, boardX + pad), boardX + boardW - pad),
@@ -964,6 +978,24 @@
         launchLevel(1);
       });
     }
+    if (buttons.levels) {
+      buttons.levels.addEventListener("click", function () {
+        playSound("click");
+        showScreen("levels");
+      });
+    }
+    if (buttons.levelsBack) {
+      buttons.levelsBack.addEventListener("click", function () {
+        playSound("click");
+        showScreen("menu");
+      });
+    }
+    if (buttons.playLevel1) {
+      buttons.playLevel1.addEventListener("click", function () {
+        playSound("click");
+        launchLevel(1);
+      });
+    }
     if (buttons.playLevel2) {
       buttons.playLevel2.addEventListener("click", function () {
         if (state.unlockedLevel < 2) {
@@ -1051,6 +1083,34 @@
     if (buttons.settingsBack) {
       buttons.settingsBack.addEventListener("click", function () {
         showScreen("menu");
+      });
+    }
+    if (buttons.gearLeft) {
+      buttons.gearLeft.addEventListener("click", function () {
+        if (state.screen !== "game") {
+          return;
+        }
+        playSound("click");
+        state.gearShift = -1;
+      });
+    }
+    if (buttons.gearRight) {
+      buttons.gearRight.addEventListener("click", function () {
+        if (state.screen !== "game") {
+          return;
+        }
+        playSound("click");
+        state.gearShift = 1;
+      });
+    }
+    if (buttons.autoPlay) {
+      buttons.autoPlay.addEventListener("click", function () {
+        if (state.screen !== "game") {
+          return;
+        }
+        playSound("click");
+        state.autoPlay = !state.autoPlay;
+        buttons.autoPlay.textContent = state.autoPlay ? "AUTO: ON" : "AUTO: OFF";
       });
     }
     if (buttons.pause) {
@@ -1152,7 +1212,13 @@
       if (state.screen !== "game" || state.isStalled || state.isCollided) {
         return;
       }
-      if (event.code === "ArrowRight" || event.code === "KeyD") {
+      if (event.code === "KeyQ" || event.code === "ArrowUp") {
+        state.gearShift = -1;
+        playSound("click");
+      } else if (event.code === "KeyE" || event.code === "ArrowDown") {
+        state.gearShift = 1;
+        playSound("click");
+      } else if (event.code === "ArrowRight" || event.code === "KeyD") {
         input.rotateCW = true;
         state.tutorial.usedKeyboard = true;
       } else if (event.code === "ArrowLeft" || event.code === "KeyA") {
@@ -1162,7 +1228,13 @@
     });
 
     window.addEventListener("keyup", function (event) {
-      if (event.code === "ArrowRight" || event.code === "KeyD") {
+      if (event.code === "KeyQ" || event.code === "ArrowUp") {
+        state.gearShift = -1;
+        playSound("click");
+      } else if (event.code === "KeyE" || event.code === "ArrowDown") {
+        state.gearShift = 1;
+        playSound("click");
+      } else if (event.code === "ArrowRight" || event.code === "KeyD") {
         input.rotateCW = false;
       } else if (event.code === "ArrowLeft" || event.code === "KeyA") {
         input.rotateCCW = false;
@@ -1224,7 +1296,16 @@
       updateTimerHud();
     }
 
-    if (!input.isDragging) {
+    if (state.autoPlay) {
+      if (state.targets[0] && state.targets[0].completed && state.targets[1] && !state.targets[1].completed) {
+        state.gearShift = 1;
+      } else if (state.targets[1] && state.targets[1].completed && state.targets[0] && !state.targets[0].completed) {
+        state.gearShift = -1;
+      }
+      state.crankAngle = (state.crankAngle + state.crankSpeed * dt) % (Math.PI * 2);
+      state.stylus = computeStylusPosition(state.crankAngle);
+      recordTracePoint();
+    } else if (!input.isDragging) {
       const dir = (input.rotateCW ? 1 : 0) - (input.rotateCCW ? 1 : 0);
       if (dir !== 0) {
         state.crankAngle = (state.crankAngle + dir * state.crankSpeed * dt) % (Math.PI * 2);
@@ -1264,7 +1345,16 @@
 
     if (angleDelta > 0.0005) {
       state.momentum = Math.min(100, state.momentum + MOMENTUM_GAIN_RATE * dt + windBoost);
-      if (!input.isDragging) {
+      if (state.autoPlay) {
+      if (state.targets[0] && state.targets[0].completed && state.targets[1] && !state.targets[1].completed) {
+        state.gearShift = 1;
+      } else if (state.targets[1] && state.targets[1].completed && state.targets[0] && !state.targets[0].completed) {
+        state.gearShift = -1;
+      }
+      state.crankAngle = (state.crankAngle + state.crankSpeed * dt) % (Math.PI * 2);
+      state.stylus = computeStylusPosition(state.crankAngle);
+      recordTracePoint();
+    } else if (!input.isDragging) {
         playSound("crank");
       }
     } else {

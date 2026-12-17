@@ -420,12 +420,13 @@
       state && typeof state.secondaryGearAngle === "number" ? state.secondaryGearAngle : 0;
 
     // Primary drive gear on central hub
-    drawGear(ctx, cx, cy, 34, 27, 12, crankAngle, "#5d7a99", "rgba(32, 44, 58, 0.85)");
+    drawGear(ctx, cx, cy, 34, 27, 12, crankAngle, "#9ec5eb", "rgba(42, 60, 80, 0.92)");
 
-    // Secondary coupled gear meshed to the right
-    const secX = cx + 68;
-    const secY = cy + 28;
-    drawGear(ctx, secX, secY, 44, 36, 18, secondaryAngle, "#7ea8d4", "rgba(26, 36, 48, 0.9)");
+    // Secondary coupled gear shifts left (-1) or right (+1)
+    const shift = state && typeof state.gearShift === "number" ? state.gearShift : -1;
+    const secX = cx + shift * 70;
+    const secY = cy - 4;
+    drawGear(ctx, secX, secY, 40, 32, 18, secondaryAngle, "#b8d8f8", "rgba(38, 54, 74, 0.95)");
     drawBolt(ctx, secX, secY, 4);
   }
 

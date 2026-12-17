@@ -109,7 +109,17 @@ body {
 .menu-actions {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+}
+
+.level-select-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.level-select-grid:empty {
+  display: none;
 }
 
 .mech-btn {
