@@ -70,10 +70,13 @@
     if (gl2State.spawnTimer <= 0) {
       gl2State.spawnTimer = 2.0;
       if (gl2State.balls.length < 3) {
+        const isBonus = Math.random() < 0.35;
         gl2State.balls.push({
           x: LIFT_X + (Math.random() * 24 - 12),
           y: 92,
           radius: 11,
+          points: isBonus ? 200 : 100,
+          isBonus: isBonus,
           state: "falling",
           wasCaught: false,
           scored: false
@@ -119,7 +122,7 @@
       ) {
         ball.scored = true;
         gl2State.delivered += 1;
-        gl2State.score += 100;
+        gl2State.score += ball.points || 100;
         if (global.Sound) global.Sound.play("deliver");
         gl2State.balls.splice(i, 1);
         continue;
@@ -257,7 +260,7 @@
     for (let i = 0; i < gl2State.balls.length; i++) {
       const b = gl2State.balls[i];
       ctx.save();
-      ctx.fillStyle = b.state === "carried" ? "#f0b35e" : "#7ea8d4";
+      ctx.fillStyle = b.state === "carried" ? "#4cd98c" : b.isBonus ? "#f0b35e" : "#7ea8d4";
       ctx.strokeStyle = "#e6edf5";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
