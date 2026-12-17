@@ -23,6 +23,7 @@
     score: 0,
     delivered: 0,
     missed: 0,
+    elapsed: 0,
     status: "playing"
   };
 
@@ -37,6 +38,7 @@
     gl2State.score = 0;
     gl2State.delivered = 0;
     gl2State.missed = 0;
+    gl2State.elapsed = 0;
     gl2State.status = "playing";
   }
 
@@ -48,6 +50,9 @@
     if (gl2State.status !== "playing") {
       return gl2State.status;
     }
+
+    gl2State.elapsed += dt;
+    DROP_BIN.x = 480 + Math.sin(gl2State.elapsed * 1.4) * 90;
 
     const dir = (input.rotateCW ? 1 : 0) - (input.rotateCCW ? 1 : 0);
     if (dir !== 0) {
