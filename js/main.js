@@ -90,8 +90,8 @@
 
   const LEVEL_INSTRUCTIONS = {
     1: {
-      title: "Level 1 – Drafting Bay",
-      objective: "Learn the controls and trace circular targets."
+      title: "Level 1 – Gear Transmission",
+      objective: "Rotate the input spur gear (A/D or Left/Right) to reach 100% charge without overheating."
     },
     2: {
       title: "Level 2 – Neon Gearworks",
@@ -172,7 +172,7 @@
   const LEVELS = [
     {
       id: 1,
-      name: "01 // DRAFTING BAY",
+      name: "01 // GEAR TRANSMISSION",
       theme: "workshop",
       targetShape: "ring",
       targetOffsetX: 42,
@@ -951,6 +951,9 @@
     if (hudLevelName) {
       hudLevelName.textContent = cfg.name;
     }
+    if (state.currentLevel === 1 && window.GearLevel1) {
+      window.GearLevel1.reset();
+    }
     updateRulesPanelLevelInfo();
     updateTargetCoverage();
     updateMomentumHud();
@@ -1384,7 +1387,36 @@
       return;
     }
 
-    if (state.stageFlashTimer > 0) {
+    if (state.mode === "pantograph" && state.currentLevel === 1 && window.GearLevel1) {
+      state.elapsedTime += dt;
+      updateTimerHud();
+      const res = window.GearLevel1.update(dt, input);
+      state.score = window.GearLevel1.getScore();
+      updateScoreHud();
+      if (res === "won") {
+        playSound("levelComplete");
+        if (state.unlockedLevel < 2) {
+          state.unlockedLevel = 2;
+        }
+        state.level2Unlocked = true;
+        if (state.score > (state.bestScores[1] || 0)) {
+          state.bestScores[1] = state.score;
+        }
+        saveProgress();
+        updateMenuUnlockUi();
+        if (buttons.nextLevel) buttons.nextLevel.hidden = false;
+        if (levelCompleteTitle) levelCompleteTitle.textContent = "LEVEL COMPLETE";
+        if (levelCompleteStats) {
+          levelCompleteStats.textContent =
+            "SCORE: " + state.score + "  //  TIME: " + formatTimeMMSS(state.elapsedTime);
+        }
+        if (levelCompleteBest) {
+          levelCompleteBest.textContent = "BEST SCORE (LVL 1): " + (state.bestScores[1] || 0);
+        }
+        showScreen("levelComplete");
+      }
+      return;
+    }
       state.stageFlashTimer = Math.max(0, state.stageFlashTimer - dt);
     }
 
