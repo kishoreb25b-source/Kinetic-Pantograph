@@ -438,3 +438,16 @@
   - Added ball spawning from an upper entry chute routed via `Q`/`E` or `Up`/`Down` Arrow into `LEFT BIN` (`3` needed) and `RIGHT BIN` (`3` needed), with `5`-miss Game Over and Level 4 unlock on completion.
   - Preserved Levels 1–2, Levels 4–5, and Gear Catcher mode unchanged.
 
+## Phase 41: New Level 4 – Precision Factory
+- **Status:** Complete
+- **Files Created / Modified:**
+  - `js/gearLevel4.js` (created)
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Replaced Level 4's old Pantograph gameplay with `js/gearLevel4.js` (`04 // PRECISION FACTORY`): a horizontal worm screw driving a worm wheel at 4:1 speed reduction to position a precision carriage.
+  - Added gravity-based object release (`Space` or mouse click) into a narrow target chute (`5` deliveries to win and unlock Level 5, `5` failures for Game Over).
+  - Preserved Levels 1–3, Level 5, and Gear Catcher mode unchanged.
+

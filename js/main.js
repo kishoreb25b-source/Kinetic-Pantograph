@@ -102,8 +102,8 @@
       objective: "Use Q/E or Up/Down to switch the bevel diverter and route 3 balls into each bin."
     },
     4: {
-      title: "Level 4 – Storm Circuit",
-      objective: "Handle strong wind, longer lulls, moving hazards, and changing targets."
+      title: "Level 4 – Precision Factory",
+      objective: "Use the worm gear (A/D or Q/E) to align the carriage and press Space/Click to drop 5 objects."
     },
     5: {
       title: "Level 5 – Master Pantograph",
@@ -222,7 +222,7 @@
     },
     {
       id: 4,
-      name: "04 // STORM CIRCUIT",
+      name: "04 // PRECISION FACTORY",
       theme: "storm",
       targetShape: "ring",
       targetOffsetX: 50,
@@ -957,6 +957,8 @@
       window.GearLevel2.reset();
     } else if (state.currentLevel === 3 && window.GearLevel3) {
       window.GearLevel3.reset();
+    } else if (state.currentLevel === 4 && window.GearLevel4) {
+      window.GearLevel4.reset();
     }
     updateRulesPanelLevelInfo();
     updateTargetCoverage();
@@ -1290,6 +1292,14 @@
         }
         return;
       }
+      if (state.mode === "pantograph" && state.currentLevel === 4 && event.code === "Space") {
+        event.preventDefault();
+        if (!event.repeat && window.GearLevel4) {
+          window.GearLevel4.releaseObject();
+          playSound("click");
+        }
+        return;
+      }
       if (state.mode === "pantograph" && state.currentLevel === 3 && window.GearLevel3) {
         if (event.code === "KeyQ" || event.code === "ArrowUp") {
           window.GearLevel3.setDiverter(-1);
@@ -1318,6 +1328,14 @@
     });
 
     window.addEventListener("keyup", function (event) {
+      if (state.mode === "pantograph" && state.currentLevel === 4 && event.code === "Space") {
+        event.preventDefault();
+        if (!event.repeat && window.GearLevel4) {
+          window.GearLevel4.releaseObject();
+          playSound("click");
+        }
+        return;
+      }
       if (state.mode === "pantograph" && state.currentLevel === 3 && window.GearLevel3) {
         if (event.code === "KeyQ" || event.code === "ArrowUp") {
           window.GearLevel3.setDiverter(-1);
@@ -1356,6 +1374,13 @@
       if (state.mode === "gearCatcher") {
         if (window.GearCatcher) {
           window.GearCatcher.toggleClaw();
+          playSound("click");
+        }
+        return;
+      }
+      if (state.mode === "pantograph" && state.currentLevel === 4) {
+        if (window.GearLevel4) {
+          window.GearLevel4.releaseObject();
           playSound("click");
         }
         return;
@@ -1536,6 +1561,47 @@
         if (gcEndStats) {
           gcEndStats.textContent =
             "SCORE: " + stats.score + "  //  MISSED: " + stats.missed + "/5";
+        }
+        if (buttons.gcEndAction) buttons.gcEndAction.textContent = "TRY AGAIN";
+        showScreen("gcEnd");
+      }
+      return;
+    }
+
+    if (state.mode === "pantograph" && state.currentLevel === 4 && window.GearLevel4) {
+      state.elapsedTime += dt;
+      updateTimerHud();
+      const res = window.GearLevel4.update(dt, input);
+      const stats = window.GearLevel4.getStats();
+      state.score = stats.score;
+      updateScoreHud();
+      if (res === "won") {
+        playSound("levelComplete");
+        if (state.unlockedLevel < 5) {
+          state.unlockedLevel = 5;
+        }
+        if (state.score > (state.bestScores[4] || 0)) {
+          state.bestScores[4] = state.score;
+        }
+        saveProgress();
+        updateMenuUnlockUi();
+        if (buttons.nextLevel) buttons.nextLevel.hidden = false;
+        if (levelCompleteTitle) levelCompleteTitle.textContent = "LEVEL COMPLETE";
+        if (levelCompleteStats) {
+          levelCompleteStats.textContent =
+            "SCORE: " + state.score + "  //  TIME: " + formatTimeMMSS(state.elapsedTime);
+        }
+        if (levelCompleteBest) {
+          levelCompleteBest.textContent = "BEST SCORE (LVL 4): " + (state.bestScores[4] || 0);
+        }
+        showScreen("levelComplete");
+      } else if (res === "lost") {
+        playSound("stall");
+        if (gcEndEyebrow) gcEndEyebrow.textContent = "FAILURE LIMIT REACHED";
+        if (gcEndTitle) gcEndTitle.textContent = "GAME OVER";
+        if (gcEndStats) {
+          gcEndStats.textContent =
+            "SCORE: " + stats.score + "  //  FAILED: " + stats.failed + "/5";
         }
         if (buttons.gcEndAction) buttons.gcEndAction.textContent = "TRY AGAIN";
         showScreen("gcEnd");
