@@ -559,9 +559,46 @@
     }
   }
 
+  function getTutorialStepsForLevel(lvl) {
+    if (lvl === 1) {
+      return [
+        {
+          title: "GEAR POWER PUZZLE",
+          body: "Rotate the input spur gear to drive the idler and output gears in opposite directions."
+        },
+        {
+          title: "CONTROLS & HEAT",
+          body: "Hold A / D or Left / Right Arrow to transmit power. Release to cool GEAR HEAT—3 overheats causes failure!"
+        },
+        {
+          title: "WIN CONDITION",
+          body: "Reach 100% TRANSMISSION CHARGE to complete Level 1. Click START LEVEL to begin!"
+        }
+      ];
+    }
+    if (lvl === 2) {
+      return [
+        {
+          title: "MECHANICAL CRANE RESCUE",
+          body: "Operate the vertical rack-and-pinion lift and articulated claw to rescue falling balls."
+        },
+        {
+          title: "CONTROLS & DELIVERY",
+          body: "Use A / D or Left / Right Arrow to move the lift. Press Space or Click to open/close the claw and drop balls in DROP BIN."
+        },
+        {
+          title: "WIN & FAILURE",
+          body: "Deliver 5 balls to win. Missing 5 balls ends the round. Click START LEVEL to begin!"
+        }
+      ];
+    }
+    return GUIDED_TUTORIAL_STEPS;
+  }
+
   function renderGuidedTutorialStep() {
-    const total = GUIDED_TUTORIAL_STEPS.length;
-    const step = GUIDED_TUTORIAL_STEPS[state.guidedStep] || GUIDED_TUTORIAL_STEPS[0];
+    const steps = getTutorialStepsForLevel(state.pendingLevelAfterTutorial || 1);
+    const total = steps.length;
+    const step = steps[state.guidedStep] || steps[0];
     if (guidedStepIndicator) {
       guidedStepIndicator.textContent = "STEP " + (state.guidedStep + 1) + " / " + total;
     }
@@ -1094,7 +1131,8 @@
     }
     if (guidedNextBtn) {
       guidedNextBtn.addEventListener("click", function () {
-        if (state.guidedStep < GUIDED_TUTORIAL_STEPS.length - 1) {
+        const steps = getTutorialStepsForLevel(state.pendingLevelAfterTutorial || 1);
+        if (state.guidedStep < steps.length - 1) {
           playSound("click");
           state.guidedStep += 1;
           renderGuidedTutorialStep();
@@ -1524,6 +1562,22 @@
           levelCompleteBest.textContent = "BEST SCORE (LVL 1): " + (state.bestScores[1] || 0);
         }
         showScreen("levelComplete");
+      } else if (res === "lost") {
+        playSound("stall");
+        if (gcEndEyebrow) gcEndEyebrow.textContent = "OVERHEAT LIMIT REACHED";
+        if (gcEndTitle) gcEndTitle.textContent = "GEAR FAILURE";
+        if (gcEndStats) {
+          gcEndStats.textContent = "SCORE: " + state.score + "  //  OVERHEATS: 3/3";
+        }
+        if (buttons.gcEndAction) {
+          buttons.gcEndAction.textContent = "TRY AGAIN";
+          buttons.gcEndAction.onclick = function () {
+            playSound("click");
+            resetGameplaySession();
+            showScreen("game");
+          };
+        }
+        showScreen("gcEnd");
       }
       return;
     }

@@ -510,3 +510,13 @@
   - Hid outdated pantograph-only HUD items (`TARGET A`, `TARGET B`, `TOTAL`, `WIND`, `MOMENTUM`, `GEAR <`, `GEAR >`, `AUTO`) during the 5-level gear campaign.
   - Removed outdated pantograph controls/rules from `#rulesPanel`, disabled the legacy `#tutorialBanner` overlay, and added `#guidedReplayBtn` (`REPLAY`) to the tutorial screen.
 
+## Redesign Phase 2: Level 1 & Level 2 Redesign + Animated Tutorials
+- **Status:** Complete
+- **Files Modified:**
+  - `js/gearLevel1.js`
+  - `js/main.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Added 3-overheat failure condition (`MAX_OVERHEATS = 3`) and `GEAR FAILURE` end screen to Level 1 (`Gear Power Puzzle`).
+  - Added level-specific animated Canvas tutorials (`renderTutorialDemo`) and step instructions (`getTutorialStepsForLevel`) for Level 1 (3-gear spur transmission) and Level 2 (vertical rack-and-pinion lift & claw).
+

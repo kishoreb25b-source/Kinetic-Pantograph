@@ -1,6 +1,8 @@
 (function (global) {
   "use strict";
 
+  const MAX_OVERHEATS = 3;
+
   const gl1State = {
     inputAngle: 0,
     idlerAngle: 0,
@@ -9,6 +11,7 @@
     charge: 0,
     heat: 0,
     overheated: false,
+    overheatCount: 0,
     score: 0
   };
 
@@ -20,6 +23,7 @@
     gl1State.charge = 0;
     gl1State.heat = 0;
     gl1State.overheated = false;
+    gl1State.overheatCount = 0;
     gl1State.score = 0;
   }
 
@@ -54,7 +58,11 @@
       gl1State.heat = Math.min(100, gl1State.heat + (absSpeed > 2.4 ? 34 : 14) * dt);
       if (gl1State.heat >= 100) {
         gl1State.overheated = true;
+        gl1State.overheatCount += 1;
         if (global.Sound) global.Sound.play("overheat");
+        if (gl1State.overheatCount >= MAX_OVERHEATS) {
+          return "lost";
+        }
       }
     } else {
       gl1State.charge = Math.max(0, gl1State.charge - 4 * dt);
@@ -190,7 +198,11 @@
     ctx.fillStyle = "#7f93a8";
     ctx.font = "600 12px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("LEVEL 1  //  SPUR GEAR TRANSMISSION (A / D OR ARROWS)", width / 2, 112);
+    ctx.fillText(
+      "LEVEL 1  //  GEAR POWER PUZZLE (OVERHEATS: " + gl1State.overheatCount + "/" + MAX_OVERHEATS + ")",
+      width / 2,
+      112
+    );
     ctx.restore();
   }
 
