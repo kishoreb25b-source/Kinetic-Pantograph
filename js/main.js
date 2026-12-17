@@ -106,8 +106,8 @@
       objective: "Use the worm gear (A/D or Q/E) to align the carriage and press Space/Click to drop 5 objects."
     },
     5: {
-      title: "Level 5 – Master Pantograph",
-      objective: "Complete three challenging stages with complex blueprints, wind, and moving hazards."
+      title: "Level 5 – Master Gearworks",
+      objective: "Complete all 4 mechanical stages: Spur, Lift, Bevel Diverter, and Worm Precision."
     }
   };
 
@@ -240,7 +240,7 @@
     },
     {
       id: 5,
-      name: "05 // MASTER PANTOGRAPH",
+      name: "05 // MASTER GEARWORKS",
       theme: "master",
       intro: "Master Pantograph: Complete all 3 laboratory stages!",
       stages: [
@@ -959,6 +959,8 @@
       window.GearLevel3.reset();
     } else if (state.currentLevel === 4 && window.GearLevel4) {
       window.GearLevel4.reset();
+    } else if (state.currentLevel === 5 && window.GearLevel5) {
+      window.GearLevel5.reset();
     }
     updateRulesPanelLevelInfo();
     updateTargetCoverage();
@@ -1292,6 +1294,26 @@
         }
         return;
       }
+      if (state.mode === "pantograph" && state.currentLevel === 5 && window.GearLevel5) {
+        if (event.code === "Space") {
+          event.preventDefault();
+          if (!event.repeat) {
+            window.GearLevel5.handleAction();
+            playSound("click");
+          }
+          return;
+        }
+        if (event.code === "KeyQ" || event.code === "ArrowUp") {
+          window.GearLevel5.setDiverter(-1);
+          playSound("click");
+          return;
+        }
+        if (event.code === "KeyE" || event.code === "ArrowDown") {
+          window.GearLevel5.setDiverter(1);
+          playSound("click");
+          return;
+        }
+      }
       if (state.mode === "pantograph" && state.currentLevel === 4 && event.code === "Space") {
         event.preventDefault();
         if (!event.repeat && window.GearLevel4) {
@@ -1328,6 +1350,26 @@
     });
 
     window.addEventListener("keyup", function (event) {
+      if (state.mode === "pantograph" && state.currentLevel === 5 && window.GearLevel5) {
+        if (event.code === "Space") {
+          event.preventDefault();
+          if (!event.repeat) {
+            window.GearLevel5.handleAction();
+            playSound("click");
+          }
+          return;
+        }
+        if (event.code === "KeyQ" || event.code === "ArrowUp") {
+          window.GearLevel5.setDiverter(-1);
+          playSound("click");
+          return;
+        }
+        if (event.code === "KeyE" || event.code === "ArrowDown") {
+          window.GearLevel5.setDiverter(1);
+          playSound("click");
+          return;
+        }
+      }
       if (state.mode === "pantograph" && state.currentLevel === 4 && event.code === "Space") {
         event.preventDefault();
         if (!event.repeat && window.GearLevel4) {
@@ -1374,6 +1416,13 @@
       if (state.mode === "gearCatcher") {
         if (window.GearCatcher) {
           window.GearCatcher.toggleClaw();
+          playSound("click");
+        }
+        return;
+      }
+      if (state.mode === "pantograph" && state.currentLevel === 5) {
+        if (window.GearLevel5) {
+          window.GearLevel5.handleAction();
           playSound("click");
         }
         return;
@@ -1602,6 +1651,45 @@
         if (gcEndStats) {
           gcEndStats.textContent =
             "SCORE: " + stats.score + "  //  FAILED: " + stats.failed + "/5";
+        }
+        if (buttons.gcEndAction) buttons.gcEndAction.textContent = "TRY AGAIN";
+        showScreen("gcEnd");
+      }
+      return;
+    }
+
+    if (state.mode === "pantograph" && state.currentLevel === 5 && window.GearLevel5) {
+      state.elapsedTime += dt;
+      updateTimerHud();
+      const res = window.GearLevel5.update(dt, input);
+      const stats = window.GearLevel5.getStats();
+      state.score = stats.score;
+      updateScoreHud();
+      if (res === "stage") {
+        playSound("target");
+      } else if (res === "won") {
+        playSound("levelComplete");
+        if (state.score > (state.bestScores[5] || 0)) {
+          state.bestScores[5] = state.score;
+        }
+        saveProgress();
+        updateMenuUnlockUi();
+        if (buttons.nextLevel) buttons.nextLevel.hidden = true;
+        if (levelCompleteTitle) levelCompleteTitle.textContent = "CAMPAIGN COMPLETE";
+        if (levelCompleteStats) {
+          levelCompleteStats.textContent =
+            "SCORE: " + state.score + "  //  TIME: " + formatTimeMMSS(state.elapsedTime);
+        }
+        if (levelCompleteBest) {
+          levelCompleteBest.textContent = "BEST SCORE (LVL 5): " + (state.bestScores[5] || 0);
+        }
+        showScreen("levelComplete");
+      } else if (res === "lost") {
+        playSound("stall");
+        if (gcEndEyebrow) gcEndEyebrow.textContent = "STAGE FAILED";
+        if (gcEndTitle) gcEndTitle.textContent = "GAME OVER";
+        if (gcEndStats) {
+          gcEndStats.textContent = "SCORE: " + stats.score + "  //  STAGE: " + (stats.stageIndex + 1) + "/4";
         }
         if (buttons.gcEndAction) buttons.gcEndAction.textContent = "TRY AGAIN";
         showScreen("gcEnd");

@@ -451,3 +451,15 @@
   - Added gravity-based object release (`Space` or mouse click) into a narrow target chute (`5` deliveries to win and unlock Level 5, `5` failures for Game Over).
   - Preserved Levels 1–3, Level 5, and Gear Catcher mode unchanged.
 
+## Phase 42: New Level 5 – Master Gearworks
+- **Status:** Complete
+- **Files Created / Modified:**
+  - `js/gearLevel5.js` (created)
+  - `index.html`
+  - `js/main.js`
+  - `js/renderer.js`
+  - `docs/PHASE-LOG.md`
+- **Summary:**
+  - Replaced Level 5's old Pantograph gameplay with `js/gearLevel5.js` (`05 // MASTER GEARWORKS`), a 4-stage sequential finale combining Power Transmission (Stage 1), Mechanical Lift (Stage 2), Direction Controller (Stage 3), and Precision Delivery (Stage 4).
+  - Completing Stage 4 triggers `CAMPAIGN COMPLETE`, saves `bestScores[5]`, and preserves Levels 1–4 and Gear Catcher mode unchanged.
+

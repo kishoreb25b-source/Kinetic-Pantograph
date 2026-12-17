@@ -607,6 +607,8 @@
         global.GearLevel3.render(ctx, width, height, state);
       } else if (state.mode === "pantograph" && state.currentLevel === 4 && global.GearLevel4) {
         global.GearLevel4.render(ctx, width, height, state);
+      } else if (state.mode === "pantograph" && state.currentLevel === 5 && global.GearLevel5) {
+        global.GearLevel5.render(ctx, width, height, state);
       } else {
         drawWindIndicators(ctx, width, height, state);
         drawBlueprintTargetAndTrace(ctx, width, height, state);
